@@ -6,3 +6,4 @@ dist
 # Build artifacts
 tsconfig.tsbuildinfo
 tool-results/
+.zcode-site/
