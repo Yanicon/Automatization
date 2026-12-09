@@ -15,7 +15,7 @@ import { ALL_LESSONS, getLesson } from '../data/course';
 import { useProgress } from '../progress/ProgressContext';
 import { Button, Field, Modal } from '../components/ui/Kit';
 import { useToast } from '../components/ui/Toast';
-import { LogoMark, Wordmark } from './Brand';
+import { BrandLockup } from './Brand';
 import { CourseView } from './CourseView';
 import { LessonView } from './LessonView';
 import { OutlineMenu } from './OutlineMenu';
@@ -118,8 +118,7 @@ export function Studio() {
       <header className="topbar">
         <div className="topbar-inner">
           <button type="button" className="topbar-logo" onClick={backToCourse} aria-label="PAIT Lab — к странице уроков">
-            <LogoMark size={28} />
-            <Wordmark />
+            <BrandLockup />
           </button>
 
           <div className="topbar-side">

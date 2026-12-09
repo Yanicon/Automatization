@@ -17,20 +17,22 @@
   min-height: 100vh;
 }
 
-.wordmark {
+/* Логотип: точная плашка «Pait» (SVG) + «Lab» (Unbounded) */
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-lab {
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 0.98rem;
-  letter-spacing: 0.01em;
+  font-weight: 200;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
   color: var(--text);
   white-space: nowrap;
   line-height: 1;
-}
-
-.wordmark .wordmark-lab {
-  font-weight: 250;
-  letter-spacing: 0.14em;
-  color: var(--text);
+  transform: translateY(1px);
 }
 
 /* ---------- Экран входа (Gate) ---------- */
@@ -60,8 +62,15 @@
 .gate-logo {
   display: flex;
   align-items: center;
-  gap: 12px;
   margin-bottom: var(--sp-5);
+}
+
+.gate-logo .brand-lockup {
+  gap: 14px;
+}
+
+.gate-logo .brand-lab {
+  font-size: 1.6rem;
 }
 
 .gate-title {

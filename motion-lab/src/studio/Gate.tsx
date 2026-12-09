@@ -10,7 +10,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { useAuth } from '../auth/AuthContext';
 import { validateNickname, authAdapter } from '../auth/adapters/localAuth';
 import { Button, Field } from '../components/ui/Kit';
-import { PaitPlate } from './Brand';
+import { BrandLockup } from './Brand';
 import { fadeScale, fadeUp, springPop, staggerChildren } from '../motion/presets';
 
 export function Gate() {
@@ -47,8 +47,7 @@ export function Gate() {
         animate="visible"
       >
         <motion.div className="gate-logo" variants={item}>
-          <PaitPlate height={52} />
-          <span className="kicker">Lab · учебная платформа</span>
+          <BrandLockup plate={44} />
         </motion.div>
 
         <motion.h1 className="gate-title" variants={item}>

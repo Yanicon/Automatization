@@ -70,9 +70,10 @@
      Display: Unbounded (как в логотипе PAIT) — только заголовки.
      Text: Inter Variable / Golos Text — основной текст.
      Mono: IBM Plex Mono — метаданные, индексы, капс-подписи. */
-  --font: 'Inter Variable', 'Golos Text Variable', -apple-system,
-          BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --font-display: 'Unbounded Variable', 'Inter Variable', sans-serif;
+  --font: 'Inter Variable', 'Inter', 'Golos Text Variable', 'Golos Text',
+          -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial,
+          sans-serif;
+  --font-display: 'Unbounded Variable', 'Unbounded', 'Inter', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
   /* Unbounded шире и выше Inter — размеры заголовков умеренные */
