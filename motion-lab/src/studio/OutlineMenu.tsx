@@ -161,7 +161,7 @@ export function OutlineMenu({ activeId, onOpen, onClose }: OutlineMenuProps) {
                       const isDone = !!progress.completedLessons[l.id];
                       const task = progress.tasks[l.id];
                       const visited =
-                        progress.lastLessonId === l.id || !!task?.checklist?.some(Boolean) || !!task?.done;
+                        progress.lastLessonId === l.id || !!task?.done;
                       const isActive = l.id === activeId;
                       return (
                         <li key={l.id}>

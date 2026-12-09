@@ -1,81 +1,97 @@
 /* ============================================================
    Motion Lab — UI Kit: компоненты
+   Эстетика: Apple.com — пилюльные кнопки, мягкие карточки,
+   системный синий, деликатные тени.
    ============================================================ */
 
-/* ---------- Кнопки: Swiss, прямоугольные, инверсия ----------
-   Первичная — чёрная плашка. Вторичная — hairline + инверсия на
-   hover (чёрный ↔ белый — фирменный жест Swiss). Текст капсом,
-   моно, разряжённый — по typography.md. */
+/* ---------- Кнопки: пилюли Apple ----------
+   Первичная — синяя #0071e3 (hover #0077ed). Вторичная — белая
+   пилюля с различимой рамкой и тёмным текстом (контраст 12:1).
+   Текст обычным начертанием, без капса и моно. */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--sp-2);
-  border: 1px solid var(--text);
-  border-radius: var(--r-sm);
-  font-family: var(--font-mono);
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  font-family: var(--font);
   font-weight: 500;
-  font-size: 0.8rem;
-  letter-spacing: var(--track-caps);
-  text-transform: uppercase;
+  font-size: 0.9375rem;
+  letter-spacing: -0.01em;
   line-height: 1;
-  padding: 14px 22px;
+  padding: 12px 22px;
   transition: background-color var(--t-fast) var(--ease-standard),
     color var(--t-fast) var(--ease-standard),
     border-color var(--t-fast) var(--ease-standard),
+    box-shadow var(--t-fast) var(--ease-standard),
     transform var(--t-fast) var(--ease-standard),
     opacity var(--t-fast) var(--ease-standard);
   white-space: nowrap;
   text-decoration: none;
   user-select: none;
+  cursor: pointer;
 }
 
 .btn:hover { text-decoration: none; }
 .btn:active { transform: scale(0.98); }
+.btn:focus-visible {
+  outline: 3px solid rgba(0, 113, 227, 0.5);
+  outline-offset: 2px;
+}
 
 .btn:disabled,
 .btn[aria-disabled='true'] {
-  opacity: 0.4;
+  opacity: 0.42;
   cursor: not-allowed;
   transform: none;
   box-shadow: none;
 }
 
-/* Первичная: чёрная плашка, белая краска */
+/* Первичная: синяя пилюля */
 .btn-primary {
-  background: var(--text);
-  color: var(--bg);
-  border-color: var(--text);
+  background: var(--accent);
+  color: #fff;
+  box-shadow: var(--shadow-sm);
 }
-.btn-primary:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-strong); }
 
-/* Вторичная: белая с hairline — контраст 19:1, hover — инверсия */
+/* Вторичная: белая пилюля с рамкой — читаемый контраст на любом фоне */
 .btn-secondary {
-  background: var(--bg);
-  color: var(--text);
-  border-color: var(--text);
+  background: var(--surface);
+  color: var(--accent);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
 }
-.btn-secondary:hover { background: var(--text); color: var(--bg); }
+.btn-secondary:hover {
+  background: var(--accent-soft);
+  border-color: rgba(0, 113, 227, 0.45);
+  color: var(--accent-strong);
+}
 
-/* Призрачная: без рамки, тёмный текст, подчёркивание на hover */
+/* Призрачная: синий текст — стиль ссылок Apple «Learn more >» */
 .btn-ghost {
   background: transparent;
-  color: var(--text);
+  color: var(--accent);
   border-color: transparent;
   padding: 10px 14px;
 }
-.btn-ghost:hover { background: rgba(10, 10, 10, 0.05); text-decoration: underline; text-underline-offset: 4px; }
+.btn-ghost:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  background: var(--accent-soft);
+}
 
-/* Опасная: красная рамка и красная краска (акцент-знак) */
+/* Опасная: красная пилюля */
 .btn-danger {
   background: transparent;
   color: var(--error);
-  border-color: var(--error);
+  border-color: rgba(255, 59, 48, 0.5);
 }
 .btn-danger:hover { background: var(--error); color: #fff; }
 
-.btn-lg { padding: 17px 28px; font-size: 0.86rem; }
-.btn-sm { padding: 9px 14px; font-size: 0.72rem; }
+.btn-lg { padding: 15px 30px; font-size: 1.05rem; }
+.btn-sm { padding: 8px 15px; font-size: 0.8125rem; }
 
 .btn .btn-spinner {
   width: 16px;
@@ -106,10 +122,11 @@
 .field-input {
   width: 100%;
   border: 1px solid var(--border-strong);
-  border-radius: var(--r-sm);
-  background: var(--bg);
+  border-radius: var(--r-md);
+  background: var(--surface);
   padding: 13px 16px;
   font-size: var(--fs-body);
+  font-family: var(--font);
   color: var(--text);
   transition: border-color var(--t-fast), box-shadow var(--t-fast);
 }
@@ -118,12 +135,12 @@
 
 .field-input:focus {
   outline: none;
-  border-color: var(--text);
-  box-shadow: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.18);
 }
 
 .field-input:disabled {
-  background: var(--surface-3);
+  background: var(--surface-sunken);
   cursor: not-allowed;
 }
 
@@ -131,7 +148,7 @@
   border-color: var(--error);
 }
 .field-error .field-input:focus {
-  box-shadow: none;
+  box-shadow: 0 0 0 4px rgba(255, 59, 48, 0.16);
 }
 
 .field-message {
@@ -147,57 +164,58 @@
 .field-message.is-hint { color: var(--text-tertiary); }
 .field-message.is-success { color: var(--success); }
 
-/* ---------- Карточки: белые плоскости с hairline ---------- */
+/* ---------- Карточки: мягкие плоскости Apple ---------- */
 .card {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--hairline);
   border-radius: var(--r-lg);
-  box-shadow: none;
-  transition: border-color var(--t-base) var(--ease-standard);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--t-base) var(--ease-standard),
+    transform var(--t-base) var(--ease-standard);
 }
 
 .card-hover:hover {
-  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
 }
 
 .card-pad { padding: var(--sp-5); }
 .card-pad-lg { padding: var(--sp-6); }
 
-/* ---------- Бейджи: моно-метаданные с hairline ---------- */
+/* ---------- Бейджи: пилюли с мягкими подложками ---------- */
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border-radius: var(--r-sm);
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 500;
-  padding: 5px 10px;
-  letter-spacing: var(--track-caps);
-  text-transform: uppercase;
+  border-radius: var(--r-pill);
+  font-family: var(--font);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 5px 12px;
+  letter-spacing: 0;
   white-space: nowrap;
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
 }
 
-.badge-neutral { background: var(--bg); color: var(--text-secondary); }
-.badge-accent { background: var(--accent-soft); color: var(--accent-strong); border-color: rgba(214, 40, 40, 0.35); }
-.badge-success { background: var(--success-soft); color: var(--success); border-color: rgba(31, 122, 61, 0.3); }
-.badge-warning { background: var(--warning-soft); color: var(--warning); border-color: rgba(154, 91, 0, 0.3); }
-.badge-error { background: var(--error-soft); color: var(--error); border-color: rgba(214, 40, 40, 0.35); }
-.badge-outline { background: transparent; border: 1px solid var(--border-strong); color: var(--text); }
+.badge-neutral { background: var(--bg-alt); color: var(--text-secondary); }
+.badge-accent { background: var(--accent-soft); color: var(--accent-strong); }
+.badge-success { background: var(--success-soft); color: #1d7f36; }
+.badge-warning { background: var(--warning-soft); color: var(--warning); }
+.badge-error { background: var(--error-soft); color: var(--error); }
+.badge-outline { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
+.badge-figma { background: rgba(163, 94, 243, 0.12); color: #8250c4; }
 
-/* ---------- Прогресс: тонкая линия, красный fill ---------- */
+/* ---------- Прогресс: закруглённый трек, синий fill ---------- */
 .progress-track {
   width: 100%;
   height: 6px;
-  border-radius: 0;
-  background: var(--surface-sunken);
+  border-radius: var(--r-pill);
+  background: var(--range-track);
   overflow: hidden;
 }
 
 .progress-fill {
   height: 100%;
-  border-radius: 0;
+  border-radius: var(--r-pill);
   background: var(--accent);
   transition: width var(--t-slow) var(--ease-standard);
 }
@@ -211,43 +229,44 @@
   stroke-linecap: round;
 }
 
-/* ---------- Переключатель ---------- */
+/* ---------- Переключатель: зелёный iOS ---------- */
 .switch {
   position: relative;
   width: 46px;
   height: 28px;
   border-radius: var(--r-pill);
   border: none;
-  background: var(--surface-3);
+  background: var(--range-track);
   transition: background var(--t-base) var(--ease-standard);
   flex-shrink: 0;
   padding: 0;
+  cursor: pointer;
 }
 
 .switch::after {
   content: '';
   position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 22px;
-  height: 22px;
+  top: 2px;
+  left: 2px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
   transition: transform var(--t-base) var(--ease-gentle);
 }
 
 .switch.is-on { background: var(--success); }
 .switch.is-on::after { transform: translateX(18px); }
 
-/* ---------- Слайдер ---------- */
+/* ---------- Слайдер: синий fill + белый бегунок ---------- */
 .range {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 6px;
+  height: 5px;
   border-radius: var(--r-pill);
-  background: var(--surface-3);
+  background: var(--range-track);
   outline-offset: 6px;
   cursor: pointer;
   position: relative;
@@ -260,21 +279,24 @@
   height: 20px;
   border-radius: 50%;
   background: #fff;
-  border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-sm);
-  transition: transform var(--t-fast) var(--ease-standard);
+  border: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25), 0 3px 8px rgba(0, 0, 0, 0.12);
+  transition: transform var(--t-fast) var(--ease-standard), box-shadow var(--t-fast);
 }
 
-.range::-webkit-slider-thumb:hover { transform: scale(1.12); }
-.range::-webkit-slider-thumb:active { transform: scale(1.02); }
+.range::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.28), 0 4px 12px rgba(0, 0, 0, 0.16);
+}
+.range::-webkit-slider-thumb:active { transform: scale(1.04); }
 
 .range::-moz-range-thumb {
   width: 20px;
   height: 20px;
   border-radius: 50%;
   background: #fff;
-  border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-sm);
+  border: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25), 0 3px 8px rgba(0, 0, 0, 0.12);
 }
 
 /* ---------- Select ---------- */
@@ -282,22 +304,23 @@
   appearance: none;
   -webkit-appearance: none;
   border: 1px solid var(--border-strong);
-  border-radius: var(--r-sm);
+  border-radius: var(--r-md);
   background: var(--surface);
   padding: 11px 38px 11px 14px;
   font-size: var(--fs-small);
   font-weight: 500;
+  font-family: var(--font);
   color: var(--text);
   cursor: pointer;
-  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' stroke='%23555' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' stroke='%236e6e73' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 14px center;
 }
 
 .select:focus {
   outline: none;
-  border-color: var(--text);
-  box-shadow: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.18);
 }
 
 /* ---------- Модальное окно ---------- */
@@ -305,9 +328,9 @@
   position: fixed;
   inset: 0;
   z-index: 90;
-  background: rgba(16, 16, 20, 0.42);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(22, 22, 23, 0.42);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -317,8 +340,7 @@
 
 .modal-panel {
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--r-lg);
+  border-radius: var(--r-xl);
   box-shadow: var(--shadow-lg);
   width: min(480px, 100%);
   max-height: calc(100vh - 48px);
@@ -343,7 +365,7 @@
   to { opacity: 0; transform: translateY(16px) scale(0.97); }
 }
 
-/* ---------- Toast ---------- */
+/* ---------- Toast: тёмная плашка с блюром ---------- */
 .toast-viewport {
   position: fixed;
   top: calc(var(--nav-h) + 12px);
@@ -355,14 +377,15 @@
   max-width: min(360px, calc(100vw - 32px));
 }
 
-/* ---------- Toast: чёрная плашка (инверсия) ---------- */
 .toast {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  background: var(--text);
-  color: var(--bg);
-  border-radius: var(--r-sm);
+  background: rgba(29, 29, 31, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: #f5f5f7;
+  border-radius: var(--r-md);
   padding: 13px 16px;
   font-size: var(--fs-small);
   box-shadow: var(--shadow-lg);
@@ -389,7 +412,7 @@
 /* ---------- Скелетон / загрузка ---------- */
 .skeleton {
   border-radius: var(--r-md);
-  background: linear-gradient(100deg, var(--surface-3) 40%, #ececf2 50%, var(--surface-3) 60%);
+  background: linear-gradient(100deg, var(--bg-alt) 40%, #eaeaef 50%, var(--bg-alt) 60%);
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;
   color: transparent;
@@ -399,12 +422,13 @@
   to { background-position-x: -200%; }
 }
 
-/* ---------- Демо-сцена: чёрный блок (функциональный) ---------- */
+/* ---------- Демо-сцена: тёмная «Pro-секция» Apple ---------- */
 .demo-card {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--hairline);
   border-radius: var(--r-lg);
   overflow: hidden;
+  box-shadow: var(--shadow-sm);
 }
 
 .demo-stage {
@@ -429,15 +453,14 @@
   align-items: center;
   gap: var(--sp-3) var(--sp-4);
   padding: var(--sp-4) var(--sp-5);
-  background: var(--surface-2);
-  border-top: 1px solid var(--border);
+  background: var(--surface);
+  border-top: 1px solid var(--hairline);
 }
 
-/* Сцена-контролы, живущие на СВЕТЛОЙ панели: stage-токены здесь
-   не работают (светлое на светлом) — перекрашиваем в краску */
+/* Сцена-контролы на светлой панели */
 .demo-controls .seg {
-  background: var(--bg);
-  border-color: var(--border-strong);
+  background: var(--bg-alt);
+  border-color: transparent;
   border-radius: var(--r-pill);
 }
 
@@ -450,20 +473,21 @@
 }
 
 .demo-controls .seg button.is-active {
-  background: var(--text);
-  color: var(--bg);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
 }
 
 .demo-controls .stage-chip {
-  background: var(--bg);
-  border-color: var(--border-strong);
+  background: var(--bg-alt);
+  border-color: transparent;
   color: var(--text-secondary);
 }
 
 .demo-controls .stage-chip.is-on {
-  background: var(--text);
-  border-color: var(--text);
-  color: var(--bg);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
 }
 
 .demo-controls .param-head {
@@ -486,23 +510,24 @@
   height: 44px;
   border-radius: 50%;
   border: none;
-  background: var(--text);
+  background: var(--accent);
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  cursor: pointer;
   transition: transform var(--t-fast) var(--ease-spring), background var(--t-fast);
 }
 
-.play-btn:hover { transform: scale(1.06); }
+.play-btn:hover { transform: scale(1.06); background: var(--accent-strong); }
 .play-btn:active { transform: scale(0.98); }
 
 /* Скраббер таймлайна */
 .scrub {
   flex: 1 1 160px;
   min-width: 120px;
-  height: 6px;
+  height: 5px;
   -webkit-appearance: none;
   appearance: none;
   border-radius: var(--r-pill);
@@ -515,25 +540,25 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--text);
-  border: 2px solid #fff;
-  box-shadow: var(--shadow-sm);
+  background: #fff;
+  border: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
 }
 
 .scrub::-moz-range-thumb {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--text);
-  border: 2px solid #fff;
-  box-shadow: var(--shadow-sm);
+  background: #fff;
+  border: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
 }
 
 /* Параметрический контрол внутри сцены */
 .param {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
   min-width: 150px;
   flex: 1 1 150px;
 }
@@ -570,16 +595,18 @@
   color: var(--stage-muted);
   font-size: var(--fs-micro);
   font-weight: 600;
+  font-family: var(--font);
   padding: 7px 13px;
   border-radius: var(--r-pill);
   transition: background var(--t-fast), color var(--t-fast);
   white-space: nowrap;
+  cursor: pointer;
 }
 
 .seg button:hover { color: var(--stage-text); }
 
 .seg button.is-active {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.16);
   color: var(--stage-text);
 }
 
@@ -590,18 +617,20 @@
   gap: 6px;
   font-size: var(--fs-micro);
   font-weight: 600;
+  font-family: var(--font);
   padding: 6px 12px;
   border-radius: var(--r-pill);
   border: 1px solid var(--stage-border);
   background: var(--stage-surface);
   color: var(--stage-muted);
   transition: background var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+  cursor: pointer;
 }
 
 .stage-chip.is-on {
-  background: rgba(138, 136, 255, 0.2);
-  border-color: rgba(138, 136, 255, 0.5);
-  color: #c9c8ff;
+  background: rgba(41, 151, 255, 0.22);
+  border-color: rgba(41, 151, 255, 0.55);
+  color: #7cc4ff;
 }
 
 .stage-caption {
@@ -625,12 +654,13 @@
   color: var(--stage-muted);
 }
 
-/* ---------- Задание: чёрная рамка — «рамка-плакат» Swiss ---------- */
+/* ---------- Задание: карточка с мягким выделением ---------- */
 .task-panel {
-  border: 1px solid var(--text);
+  border: 1px solid var(--hairline);
   background: var(--surface);
   border-radius: var(--r-lg);
   overflow: hidden;
+  box-shadow: var(--shadow-sm);
 }
 
 .task-head {
@@ -642,6 +672,13 @@
   flex-wrap: wrap;
 }
 
+.task-badges {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
 .task-body {
   padding: var(--sp-4) var(--sp-6) var(--sp-6);
   display: flex;
@@ -649,25 +686,26 @@
   gap: var(--sp-4);
 }
 
-.check-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 10px 14px;
-  border-radius: var(--r-sm);
-  cursor: pointer;
-  transition: background var(--t-fast);
-  font-size: var(--fs-small);
+.task-toolnote {
+  margin-top: -6px;
 }
 
-.check-item:hover { background: var(--surface-3); }
-
-.check-item input {
-  width: 18px;
-  height: 18px;
-  margin-top: 2px;
-  accent-color: var(--accent);
+.task-step-num {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-micro);
+  font-weight: 700;
   flex-shrink: 0;
+}
+
+.task-steps {
+  counter-reset: none;
 }
 
 /* ---------- Раскрытие (hint/solution) ---------- */
@@ -694,13 +732,15 @@
 }
 
 .compare-card {
-  border-radius: var(--r-md);
-  padding: var(--sp-4);
-  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: var(--sp-4) var(--sp-5);
+  border: 1px solid transparent;
+  box-shadow: var(--shadow-sm);
+  background: var(--surface);
 }
 
-.compare-card.is-good { background: var(--success-soft); border-color: rgba(31, 122, 61, 0.35); }
-.compare-card.is-bad { background: var(--error-soft); border-color: rgba(214, 40, 40, 0.35); }
+.compare-card.is-good { background: var(--success-soft); border-color: rgba(52, 199, 89, 0.35); }
+.compare-card.is-bad { background: var(--error-soft); border-color: rgba(255, 59, 48, 0.35); }
 
 .compare-card h4 {
   display: flex;
@@ -710,14 +750,14 @@
   margin-bottom: 8px;
 }
 
-/* ---------- Превью темы: чёрный блок со сценой ---------- */
+/* ---------- Превью темы: тёмная сцена ---------- */
 .topic-preview {
   height: 150px;
   border-radius: 0;
   position: relative;
   overflow: hidden;
   background: var(--stage-bg);
-  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
   background-size: 18px 18px;
 }
 
@@ -727,6 +767,7 @@
   gap: 10px;
   font-size: var(--fs-h3);
   margin-bottom: var(--sp-3);
+  letter-spacing: -0.01em;
 }
 
 .explain-block p {
@@ -738,17 +779,16 @@
 .explain-block p:last-child { margin-bottom: 0; }
 
 .explain-num {
-  width: 26px;
-  height: 26px;
-  border-radius: var(--r-sm);
-  background: var(--text);
-  color: var(--bg);
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  color: #fff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-mono);
   font-size: var(--fs-micro);
-  font-weight: 500;
+  font-weight: 700;
   flex-shrink: 0;
 }
 
@@ -765,14 +805,13 @@
 }
 
 .spec-title {
-  font-family: var(--font-mono);
+  font-family: var(--font);
   font-size: var(--fs-micro);
-  font-weight: 500;
-  letter-spacing: var(--track-caps);
+  font-weight: 700;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--text-tertiary);
   margin-bottom: var(--sp-3);
 }
 
 .side-card h4 { font-size: var(--fs-body); margin-bottom: 10px; }
-

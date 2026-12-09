@@ -29,7 +29,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: rgba(138, 136, 255, 0.35);
+  background: rgba(41, 151, 255, 0.4);
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
@@ -47,14 +47,14 @@
 
 .curve-path {
   fill: none;
-  stroke: #8a88ff;
+  stroke: #2997ff;
   stroke-width: 2.5;
   stroke-linecap: round;
 }
 
 .curve-marker {
   fill: #fff;
-  filter: drop-shadow(0 0 6px rgba(138, 136, 255, 0.8));
+  filter: drop-shadow(0 0 6px rgba(41, 151, 255, 0.8));
 }
 
 .curve-handle {
@@ -75,7 +75,7 @@
   font-size: 0.95rem;
   padding: 15px 30px;
   color: #fff;
-  background: #5e5ce6;
+  background: #0071e3;
   transition: transform 160ms var(--ease-standard), box-shadow 160ms var(--ease-standard),
     background 160ms var(--ease-standard), opacity 160ms;
   position: relative;
@@ -84,7 +84,7 @@
 }
 
 .demo-btn:focus-visible {
-  outline: 3px solid rgba(138, 136, 255, 0.7);
+  outline: 3px solid rgba(41, 151, 255, 0.7);
   outline-offset: 3px;
 }
 
@@ -149,8 +149,8 @@
 }
 
 .state-row .led.on {
-  background: #8a88ff;
-  box-shadow: 0 0 10px rgba(138, 136, 255, 0.9);
+  background: #2997ff;
+  box-shadow: 0 0 10px rgba(41, 151, 255, 0.9);
 }
 
 /* Мини-экран для переходов (тема 6) */
@@ -158,7 +158,7 @@
   width: 200px;
   height: 340px;
   border-radius: 22px;
-  background: #1a1a22;
+  background: #141416;
   border: 1px solid var(--stage-border);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
   overflow: hidden;
@@ -211,7 +211,7 @@
 
 .scene-modal {
   width: min(320px, 84%);
-  background: #22222c;
+  background: #1c1c1e;
   border: 1px solid var(--stage-border);
   border-radius: 18px;
   padding: 22px;

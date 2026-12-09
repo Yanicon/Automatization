@@ -247,7 +247,7 @@ export function DemoT6Screens() {
           value={mode}
           onChange={changeMode}
         />
-        <Param label="Длительность" value={duration} min={150} max={600} step={10} unit=" мс" onChange={setDuration} />
+        <Param label="Длительность" value={duration} min={150} max={1200} step={10} unit=" мс" onChange={setDuration} />
       </div>
     </div>
   );
@@ -275,13 +275,13 @@ const T6_SHARE_CARDS = [
   {
     title: 'Сетка и ритм',
     sub: 'Модульная система',
-    color: '#8a88ff',
+    color: '#2997ff',
     lines: ['Восьмипиксельная сетка держит вертикальный ритм.', 'Отступы кодируют иерархию сильнее, чем размер шрифта.'],
   },
   {
     title: 'Цвет и контраст',
     sub: 'Палитра темы',
-    color: '#64d2ff',
+    color: '#64c8ff',
     lines: ['Контраст текста с фоном — не ниже 4.5:1.', 'Акцентный цвет один, поддерживающих — не больше двух.'],
   },
   {
@@ -504,7 +504,7 @@ export function DemoT6SharedElement() {
         </div>
       </DemoStage>
       <div className="demo-controls" role="group" aria-label="Параметры демо">
-        <Param label="Длительность полёта" value={duration} min={150} max={600} step={10} unit=" мс" onChange={setDuration} />
+        <Param label="Длительность полёта" value={duration} min={150} max={1200} step={10} unit=" мс" onChange={setDuration} />
         <span className="demo-note">
           Обложка измеряется до и после рендера деталей, ставится в инвертированную позу и доигрывает движение в целевую точку; остальной список уходит в fade.
         </span>
@@ -631,7 +631,7 @@ export function DemoT6Modal() {
                 type="button"
                 className="mini-item"
                 onClick={openLayer}
-                style={{ background: '#8a88ff', borderColor: 'transparent', color: '#14141c', fontWeight: 700, textAlign: 'center' }}
+                style={{ background: '#2997ff', borderColor: 'transparent', color: '#14141c', fontWeight: 700, textAlign: 'center' }}
               >
                 Открыть слой
               </button>
@@ -664,7 +664,7 @@ export function DemoT6Modal() {
                     <button ref={closeBtnRef} type="button" onClick={closeLayer} style={t6MiniBtn}>
                       Закрыть
                     </button>
-                    <button type="button" onClick={closeLayer} style={{ ...t6MiniBtn, background: '#8a88ff', borderColor: 'transparent', color: '#14141c' }}>
+                    <button type="button" onClick={closeLayer} style={{ ...t6MiniBtn, background: '#2997ff', borderColor: 'transparent', color: '#14141c' }}>
                       Применить
                     </button>
                   </div>
@@ -687,7 +687,7 @@ export function DemoT6Modal() {
           value={closeMode}
           onChange={setCloseMode}
         />
-        <Param label="Длительность открытия" value={duration} min={150} max={600} step={10} unit=" мс" onChange={setDuration} />
+        <Param label="Длительность открытия" value={duration} min={150} max={1200} step={10} unit=" мс" onChange={setDuration} />
       </div>
     </div>
   );
@@ -880,7 +880,7 @@ export function DemoT6Nav() {
           value={mode}
           onChange={changeMode}
         />
-        <Param label="Длительность" value={duration} min={150} max={500} step={10} unit=" мс" onChange={setDuration} />
+        <Param label="Длительность" value={duration} min={150} max={1200} step={10} unit=" мс" onChange={setDuration} />
       </div>
     </div>
   );
@@ -965,7 +965,7 @@ export function DemoT6ReducedMotion() {
     const el = titleRef.current;
     if (!el) return;
     el.style.transition = 'none';
-    el.style.backgroundColor = 'rgba(138, 136, 255, 0.45)';
+    el.style.backgroundColor = 'rgba(41, 151, 255, 0.45)';
     void el.offsetWidth;
     el.style.transition = 'background-color 400ms ease-out';
     el.style.backgroundColor = 'transparent';
@@ -1091,7 +1091,7 @@ export function DemoT6ReducedMotion() {
                       key={it.title}
                       type="button"
                       className="mini-item"
-                      style={i === selected ? { borderColor: 'var(--stage-accent)', background: 'rgba(138, 136, 255, 0.14)' } : undefined}
+                      style={i === selected ? { borderColor: 'var(--stage-accent)', background: 'rgba(41, 151, 255, 0.14)' } : undefined}
                       onClick={() => setSelected(i)}
                     >
                       {it.title}
@@ -1101,7 +1101,7 @@ export function DemoT6ReducedMotion() {
                     type="button"
                     className="mini-item"
                     onClick={openDetail}
-                    style={{ background: '#8a88ff', borderColor: 'transparent', color: '#14141c', fontWeight: 700, textAlign: 'center' }}
+                    style={{ background: '#2997ff', borderColor: 'transparent', color: '#14141c', fontWeight: 700, textAlign: 'center' }}
                   >
                     Открыть детали
                   </button>

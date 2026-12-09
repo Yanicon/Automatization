@@ -38,7 +38,7 @@ function LessonRow({
   const isDone = !!progress.completedLessons[lesson.id];
   const task = progress.tasks[lesson.id];
   const visited =
-    progress.lastLessonId === lesson.id || !!task?.checklist?.some(Boolean) || !!task?.done;
+    progress.lastLessonId === lesson.id || !!task?.done;
 
   return (
     <motion.li variants={fadeUp}>

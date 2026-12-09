@@ -11,7 +11,7 @@ export const TOPICS: Topic[] = [
     short: 'Основы',
     description: 'Что такое движение в интерфейсе: свойства, ключевые кадры, длительность, расстояние и их сочетание.',
     preview: 'ball',
-    gradient: 'linear-gradient(135deg, #5e5ce6, #64d2ff)',
+    gradient: 'linear-gradient(135deg, #0071e3, #64c8ff)',
   },
   {
     id: 'curves',
@@ -19,7 +19,7 @@ export const TOPICS: Topic[] = [
     short: 'Кривые',
     description: 'Кривые ускорения: Linear, Ease In, Ease Out, Ease In Out и пружины. Как скорость создаёт характер движения.',
     preview: 'curve',
-    gradient: 'linear-gradient(135deg, #34a1ff, #64d2ff)',
+    gradient: 'linear-gradient(135deg, #34a1ff, #64c8ff)',
   },
   {
     id: 'buttons',
@@ -51,7 +51,7 @@ export const TOPICS: Topic[] = [
     short: 'Переходы',
     description: 'Связь экранов, shared element, модальные слои, навигация вперёд/назад и respect к reduced motion.',
     preview: 'screens',
-    gradient: 'linear-gradient(135deg, #8a88ff, #c1c0ff)',
+    gradient: 'linear-gradient(135deg, #2997ff, #c1c0ff)',
   },
 ];
 

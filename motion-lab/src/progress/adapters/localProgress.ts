@@ -55,7 +55,7 @@ import type { Lesson } from '../../types/course';
 
 export function lessonStatus(lesson: Lesson, progress: UserProgress): 'not-started' | 'in-progress' | 'completed' {
   if (progress.completedLessons[lesson.id]) return 'completed';
-  if (progress.tasks[lesson.id] && Object.values(progress.tasks[lesson.id].checklist).some(Boolean)) return 'in-progress';
+  if (progress.tasks[lesson.id]?.done) return 'in-progress';
   if (progress.lastLessonId === lesson.id) return 'in-progress';
   return 'not-started';
 }

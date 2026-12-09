@@ -12,19 +12,25 @@ export interface MotionSpec {
   note?: string;
 }
 
+export type FigmaTool = 'prototype' | 'motion';
+
 export interface LessonTask {
-  /** Конкретный результат, который нужно сделать */
+  /** Конкретный результат, который нужно спроектировать в Figma */
   goal: string;
+  /** Основной инструмент Figma: Smart-Animate прототип или плагин Figma Motion */
+  tool: FigmaTool;
+  /** Пояснение к выбору инструмента */
+  toolNote?: string;
   /** Исходные условия и ограничения */
   conditions: string[];
-  /** Критерии самопроверки (2–4) */
+  /** Пошаговый план работы в Figma */
+  steps: string[];
+  /** Критерии самопроверки (3–4) */
   criteria: string[];
   /** Подсказка */
   hint: string;
-  /** Пример решения / эталонный вариант */
+  /** Пример решения / эталонный вариант в терминах Figma */
   example: string;
-  /** Чек-лист самопроверки (3 пункта) */
-  checklist: [string, string, string];
 }
 
 export interface LessonComparison {
@@ -70,7 +76,6 @@ export interface Topic {
 
 export interface TaskProgress {
   done: boolean;
-  checklist: boolean[];
   completedAt?: number;
 }
 

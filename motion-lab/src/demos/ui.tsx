@@ -137,6 +137,8 @@ export interface ParamProps {
 
 export function Param({ label, value, min, max, step = 1, unit = '', onChange, style, format }: ParamProps) {
   const display = format ? format(value) : `${Math.round(value * 100) / 100}${unit}`;
+  // Заполненная часть трека — как у системного слайдера: глаз видит текущее значение
+  const fill = max > min ? ((value - min) / (max - min)) * 100 : 0;
   return (
     <label className="param" style={style}>
       <span className="param-head">
@@ -151,6 +153,9 @@ export function Param({ label, value, min, max, step = 1, unit = '', onChange, s
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
+        style={{
+          background: `linear-gradient(to right, var(--accent) 0%, var(--accent) ${fill}%, var(--range-track) ${fill}%, var(--range-track) 100%)`,
+        }}
       />
     </label>
   );
@@ -219,7 +224,7 @@ export function Ball({ size = 48, color = 'var(--stage-accent)', glow = true }: 
         height: size,
         borderRadius: '50%',
         background: color,
-        boxShadow: glow ? '0 0 24px rgba(138, 136, 255, 0.45)' : undefined,
+        boxShadow: glow ? '0 0 24px rgba(41, 151, 255, 0.45)' : undefined,
         flexShrink: 0,
       }}
     />

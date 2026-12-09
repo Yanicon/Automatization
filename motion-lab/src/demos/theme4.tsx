@@ -120,7 +120,7 @@ export const DemoT4Morph: FC = () => {
           label="Длительность"
           value={duration}
           min={150}
-          max={500}
+          max={800}
           step={10}
           onChange={setDuration}
           format={(v) => `${Math.round(v)} мс`}
@@ -191,7 +191,7 @@ export const DemoT4Stroke: FC = () => {
           viewBox="0 0 24 24"
           fill="none"
           aria-hidden="true"
-          style={{ color: focused ? '#8a88ff' : 'rgba(255, 255, 255, 0.55)', flexShrink: 0 }}
+          style={{ color: focused ? '#2997ff' : 'rgba(255, 255, 255, 0.55)', flexShrink: 0 }}
         >
           <circle
             ref={withRefs ? circleRef : null}
@@ -429,7 +429,7 @@ export const DemoT4Heart: FC = () => {
           label="Длительность всплеска"
           value={burstMs}
           min={300}
-          max={900}
+          max={1200}
           step={20}
           onChange={setBurstMs}
           format={(v) => `${Math.round(v)} мс`}
@@ -544,10 +544,10 @@ export const DemoT4OutlineFilled: FC = () => {
           onChange={setMode}
         />
         <Param
-          label="Длительность (не влияет на «Скачок»)"
+          label="Длительность (не влияет на «Скачок» по замыслу)"
           value={duration}
           min={150}
-          max={800}
+          max={1000}
           step={10}
           onChange={setDuration}
           format={(v) => `${Math.round(v)} мс`}
@@ -661,7 +661,7 @@ export const DemoT4System: FC = () => {
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     aria-hidden="true"
-                    style={{ color: '#c9c8ff', ...visual(i) }}
+                    style={{ color: '#7cc4ff', ...visual(i) }}
                   >
                     <path d={icon.d} />
                   </svg>

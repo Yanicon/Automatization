@@ -24,7 +24,6 @@ interface ProgressContextValue {
   setLessonCompleted: (lessonId: string, completed: boolean) => void;
   markVisited: (lessonId: string) => void;
   setTaskDone: (lessonId: string, done: boolean) => void;
-  setChecklist: (lessonId: string, checked: boolean[]) => void;
   resetProgress: () => void;
 }
 
@@ -34,7 +33,6 @@ const ProgressContext = createContext<ProgressContextValue>({
   setLessonCompleted: () => {},
   markVisited: () => {},
   setTaskDone: () => {},
-  setChecklist: () => {},
   resetProgress: () => {},
 });
 
@@ -102,32 +100,11 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
   const setTaskDone = useCallback(
     (lessonId: string, done: boolean) => {
-      const prev = progress.tasks[lessonId];
-      const checklist = prev?.checklist ?? [false, false, false];
       persist({
         ...progress,
         tasks: {
           ...progress.tasks,
-          [lessonId]: { done, checklist, completedAt: done ? Date.now() : undefined },
-        },
-      });
-    },
-    [progress, persist]
-  );
-
-  const setChecklist = useCallback(
-    (lessonId: string, checked: boolean[]) => {
-      const prev = progress.tasks[lessonId];
-      const done = prev?.done && checked.every(Boolean);
-      persist({
-        ...progress,
-        tasks: {
-          ...progress.tasks,
-          [lessonId]: {
-            done: done ?? prev?.done ?? false,
-            checklist: checked,
-            completedAt: done ? prev?.completedAt : undefined,
-          },
+          [lessonId]: { done, completedAt: done ? Date.now() : undefined },
         },
       });
     },
@@ -142,8 +119,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   }, [persist, user]);
 
   const value = useMemo(
-    () => ({ progress, ready, setLessonCompleted, markVisited, setTaskDone, setChecklist, resetProgress }),
-    [progress, ready, setLessonCompleted, markVisited, setTaskDone, setChecklist, resetProgress]
+    () => ({ progress, ready, setLessonCompleted, markVisited, setTaskDone, resetProgress }),
+    [progress, ready, setLessonCompleted, markVisited, setTaskDone, resetProgress]
   );
 
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;

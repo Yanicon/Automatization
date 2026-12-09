@@ -1,11 +1,9 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-// Типографика Swiss / Typographic: один нейтральный гротеск (Golos Text —
-// полная кириллица) + моно (IBM Plex Mono, кириллица) для метаданных и
-// индексов. Пара по принципам Frontend-Design-SKILLS-for-AI.
-import '@fontsource/ibm-plex-mono/400.css';
-import '@fontsource/ibm-plex-mono/500.css';
-import '@fontsource/ibm-plex-mono/600.css';
+// Типографика Apple: системный стек SF Pro (на Mac рендерится SF),
+// Inter Variable — ближайший веб-аналог для других платформ,
+// Golos Text — полная кириллица-страховка.
+import '@fontsource-variable/inter';
 import '@fontsource-variable/golos-text';
 import './styles/tokens.css';
 import './styles/base.css';

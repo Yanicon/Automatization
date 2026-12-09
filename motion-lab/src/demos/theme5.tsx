@@ -39,7 +39,7 @@ export function DemoT5CardAppear() {
           <div className="stage-box" style={{ width: 240, height: 140, opacity, transform: `translateY(${ty}px) scale(${scale})` }}>
             <div className="stage-card" style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', gap: 9, justifyContent: 'center' }}>
               <span style={{ fontSize: '0.92rem', fontWeight: 700, color: 'var(--stage-text)' }}>Сводка за неделю</span>
-              <span style={{ width: '72%', height: 7, borderRadius: 4, background: 'rgba(138,136,255,0.55)' }} />
+              <span style={{ width: '72%', height: 7, borderRadius: 4, background: 'rgba(41,151,255,0.55)' }} />
               <span style={{ width: '54%', height: 6, borderRadius: 3, background: 'rgba(255,255,255,0.22)' }} />
               <span style={{ width: '63%', height: 6, borderRadius: 3, background: 'rgba(255,255,255,0.22)' }} />
             </div>
@@ -77,7 +77,7 @@ export function DemoT5CardAppear() {
           label="Длительность"
           value={duration}
           min={150}
-          max={700}
+          max={1000}
           step={10}
           onChange={(v) => { setDuration(v); clock.replay(); }}
           format={(v) => `${Math.round(v)} мс`}
@@ -125,11 +125,11 @@ export function DemoT5Stagger() {
                     gap: 10,
                     opacity: p,
                     transform: `translateY(${(1 - p) * 14}px)`,
-                    borderColor: waveOn && active ? 'rgba(138,136,255,0.8)' : undefined,
-                    boxShadow: waveOn && active ? '0 0 18px rgba(138,136,255,0.35)' : undefined,
+                    borderColor: waveOn && active ? 'rgba(41,151,255,0.8)' : undefined,
+                    boxShadow: waveOn && active ? '0 0 18px rgba(41,151,255,0.35)' : undefined,
                   }}
                 >
-                  <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'rgba(138,136,255,0.8)', flexShrink: 0 }} />
+                  <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'rgba(41,151,255,0.8)', flexShrink: 0 }} />
                   <span style={{ fontSize: '0.85rem' }}>{label}</span>
                 </div>
               </div>
@@ -145,8 +145,8 @@ export function DemoT5Stagger() {
         <StageChip on={waveOn} onClick={() => setWaveOn((v) => !v)} title="Подсвечивать строку, которая анимируется прямо сейчас">
           Показать волну
         </StageChip>
-        <Param label="Интервал stagger" value={stagger} min={0} max={160} step={5} onChange={setStagger} format={(v) => `${Math.round(v)} мс`} />
-        <Param label="Длительность элемента" value={itemDur} min={150} max={600} step={10} onChange={setItemDur} format={(v) => `${Math.round(v)} мс`} />
+        <Param label="Интервал stagger" value={stagger} min={0} max={200} step={5} onChange={setStagger} format={(v) => `${Math.round(v)} мс`} />
+        <Param label="Длительность элемента" value={itemDur} min={150} max={800} step={10} onChange={setItemDur} format={(v) => `${Math.round(v)} мс`} />
       </div>
     </div>
   );
@@ -195,7 +195,7 @@ export function DemoT5Hierarchy() {
               style={{
                 height: 86,
                 borderRadius: 12,
-                background: 'linear-gradient(140deg, rgba(138,136,255,0.32), rgba(100,210,255,0.14))',
+                background: 'linear-gradient(140deg, rgba(41,151,255,0.32), rgba(29,109,233,0.14))',
                 border: '1px solid var(--stage-border)',
                 display: 'flex',
                 alignItems: 'center',
@@ -236,8 +236,8 @@ export function DemoT5Hierarchy() {
           value={mode}
           onChange={setMode}
         />
-        <Param label="Базовый интервал" value={step} min={40} max={200} step={5} onChange={setStep} format={(v) => `${Math.round(v)} мс`} />
-        <Param label="Длительность элемента" value={itemDur} min={150} max={500} step={10} onChange={setItemDur} format={(v) => `${Math.round(v)} мс`} />
+        <Param label="Базовый интервал" value={step} min={40} max={300} step={5} onChange={setStep} format={(v) => `${Math.round(v)} мс`} />
+        <Param label="Длительность элемента" value={itemDur} min={150} max={700} step={10} onChange={setItemDur} format={(v) => `${Math.round(v)} мс`} />
       </div>
     </div>
   );
@@ -286,7 +286,7 @@ export function DemoT5Accordion() {
               <div
                 key={item.q}
                 className="stage-card"
-                style={{ padding: 0, overflow: 'hidden', borderColor: isOpen ? 'rgba(138,136,255,0.6)' : undefined }}
+                style={{ padding: 0, overflow: 'hidden', borderColor: isOpen ? 'rgba(41,151,255,0.6)' : undefined }}
               >
                 <button
                   type="button"
@@ -342,7 +342,7 @@ export function DemoT5Accordion() {
         </div>
       </DemoStage>
       <div className="demo-controls" role="group" aria-label="Параметры демо">
-        <Param label="Длительность" value={dur} min={150} max={600} step={10} onChange={setDur} format={(v) => `${Math.round(v)} мс`} />
+        <Param label="Длительность" value={dur} min={150} max={800} step={10} onChange={setDur} format={(v) => `${Math.round(v)} мс`} />
         <Segmented
           ariaLabel="Кривая раскрытия"
           options={[
@@ -443,7 +443,7 @@ export function DemoT5Reorder() {
               className="stage-card"
               style={{ padding: '13px 12px', display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'flex-start', willChange: 'transform' }}
             >
-              <span style={{ fontSize: '1.15rem', fontWeight: 700, color: '#c9c8ff', fontVariantNumeric: 'tabular-nums' }}>{tile + 1}</span>
+              <span style={{ fontSize: '1.15rem', fontWeight: 700, color: '#7cc4ff', fontVariantNumeric: 'tabular-nums' }}>{tile + 1}</span>
               <span style={{ fontSize: '0.78rem', color: 'var(--stage-muted)' }}>{TILE_LABELS[tile]}</span>
             </div>
           ))}
@@ -467,7 +467,7 @@ export function DemoT5Reorder() {
           value={speed}
           onChange={setSpeed}
         />
-        <Param label="Длительность FLIP" value={dur} min={200} max={700} step={10} onChange={setDur} format={(v) => `${Math.round(v)} мс`} />
+        <Param label="Длительность FLIP" value={dur} min={200} max={1000} step={10} onChange={setDur} format={(v) => `${Math.round(v)} мс`} />
         <StageReset
           onClick={() => {
             firstRects.current = null;

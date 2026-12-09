@@ -54,7 +54,7 @@ export const DemoT3HoverPress: FC = () => {
     : hovered
       ? '0 16px 34px rgba(94, 92, 230, 0.5)'
       : '0 8px 20px rgba(94, 92, 230, 0.28)';
-  const ring = focused ? ', 0 0 0 4px rgba(138, 136, 255, 0.35)' : '';
+  const ring = focused ? ', 0 0 0 4px rgba(41, 151, 255, 0.35)' : '';
   const transform = pressed
     ? `translateY(0) scale(${compress.toFixed(2)})`
     : hovered
@@ -122,7 +122,7 @@ export const DemoT3HoverPress: FC = () => {
                 key={r.key}
                 className="state-row"
                 style={{
-                  background: r.on ? 'rgba(138, 136, 255, 0.14)' : 'transparent',
+                  background: r.on ? 'rgba(41, 151, 255, 0.14)' : 'transparent',
                   borderRadius: 8,
                   padding: '5px 10px',
                   transition: 'background 120ms',
@@ -141,7 +141,7 @@ export const DemoT3HoverPress: FC = () => {
       <div className="demo-controls" role="group" aria-label="Параметры демо">
         <Param label="Подъём при hover" value={lift} min={0} max={8} step={1} onChange={setLift} format={(v) => `${Math.round(v)} px`} />
         <Param label="Сжатие при нажатии" value={compress} min={0.9} max={1} step={0.01} onChange={setCompress} format={(v) => v.toFixed(2)} />
-        <Param label="Длительность отклика" value={dur} min={60} max={300} step={10} onChange={setDur} format={(v) => `${Math.round(v)} мс`} />
+        <Param label="Длительность отклика" value={dur} min={60} max={500} step={10} onChange={setDur} format={(v) => `${Math.round(v)} мс`} />
       </div>
     </div>
   );
@@ -227,7 +227,7 @@ export const DemoT3Feedback: FC = () => {
           value={mode}
           onChange={setMode}
         />
-        <Param label="Длительность отклика" value={dur} min={80} max={400} step={10} onChange={setDur} format={(v) => `${Math.round(v)} мс`} />
+        <Param label="Длительность отклика" value={dur} min={80} max={600} step={10} onChange={setDur} format={(v) => `${Math.round(v)} мс`} />
       </div>
     </div>
   );
@@ -282,7 +282,7 @@ export const DemoT3Loading: FC = () => {
           aria-busy={loading}
           style={{
             minWidth: 210,
-            background: loading ? '#4a49c9' : '#5e5ce6',
+            background: loading ? '#0060c9' : '#0071e3',
             boxShadow: loading ? '0 4px 12px rgba(94, 92, 230, 0.25)' : '0 8px 20px rgba(94, 92, 230, 0.28)',
             transition: `background ${dur}ms ${STANDARD_EASE}, box-shadow ${dur}ms ${STANDARD_EASE}, transform ${dur}ms ${STANDARD_EASE}, opacity 160ms`,
           }}
@@ -319,7 +319,7 @@ export const DemoT3Loading: FC = () => {
           value={lock}
           onChange={setLock}
         />
-        <Param label="Длительность перехода" value={dur} min={100} max={400} step={10} onChange={setDur} format={(v) => `${Math.round(v)} мс`} />
+        <Param label="Длительность перехода" value={dur} min={100} max={600} step={10} onChange={setDur} format={(v) => `${Math.round(v)} мс`} />
       </div>
     </div>
   );
@@ -362,7 +362,7 @@ export const DemoT3SuccessError: FC = () => {
   };
 
   const isResult = op === 'success' || op === 'error';
-  const bg = op === 'success' ? '#23a55a' : op === 'error' ? '#e5484d' : op === 'loading' ? '#4a49c9' : '#5e5ce6';
+  const bg = op === 'success' ? '#34c759' : op === 'error' ? '#ff3b30' : op === 'loading' ? '#0060c9' : '#0071e3';
   const stateText =
     op === 'idle'
       ? 'Кнопка готова к запуску'
@@ -398,8 +398,8 @@ export const DemoT3SuccessError: FC = () => {
               transform: isResult ? 'scale(1.04)' : 'scale(1)',
               boxShadow: isResult
                 ? op === 'success'
-                  ? '0 10px 26px rgba(35, 165, 90, 0.45)'
-                  : '0 10px 26px rgba(229, 72, 77, 0.45)'
+                  ? '0 10px 26px rgba(52, 199, 89, 0.45)'
+                  : '0 10px 26px rgba(255, 59, 48, 0.45)'
                 : '0 8px 20px rgba(94, 92, 230, 0.28)',
               transition: `background ${dur}ms ${STANDARD_EASE}, transform ${dur}ms ${STANDARD_EASE}, box-shadow ${dur}ms ${STANDARD_EASE}, opacity 160ms`,
             }}
@@ -429,7 +429,7 @@ export const DemoT3SuccessError: FC = () => {
                 key={c.key}
                 className="state-row"
                 style={{
-                  background: c.on ? 'rgba(138, 136, 255, 0.14)' : 'transparent',
+                  background: c.on ? 'rgba(41, 151, 255, 0.14)' : 'transparent',
                   borderRadius: 8,
                   padding: '5px 10px',
                   transition: 'background 120ms',
@@ -461,7 +461,7 @@ export const DemoT3SuccessError: FC = () => {
           value={mode}
           onChange={setMode}
         />
-        <Param label="Длительность смены состояния" value={dur} min={80} max={400} step={10} onChange={setDur} format={(v) => `${Math.round(v)} мс`} />
+        <Param label="Длительность смены состояния" value={dur} min={80} max={600} step={10} onChange={setDur} format={(v) => `${Math.round(v)} мс`} />
       </div>
     </div>
   );
@@ -478,7 +478,7 @@ interface Spark {
   size: number;
 }
 
-const SPARK_COLORS = ['#ff5c7a', '#ffd166', '#8a88ff', '#64d2ff'];
+const SPARK_COLORS = ['#ff5c7a', '#ffd166', '#2997ff', '#64c8ff'];
 const HEART_PATH =
   'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z';
 
@@ -700,7 +700,7 @@ export const DemoT3Micro: FC = () => {
         </span>
       </DemoStage>
       <div className="demo-controls" role="group" aria-label="Параметры демо">
-        <Param label="Длительность пульса" value={pulseDur} min={150} max={500} step={10} onChange={setPulseDur} format={(v) => `${Math.round(v)} мс`} />
+        <Param label="Длительность пульса" value={pulseDur} min={150} max={800} step={10} onChange={setPulseDur} format={(v) => `${Math.round(v)} мс`} />
         <StageChip on={sparksOn} onClick={() => setSparksOn((v) => !v)} title="Разлетаются ли искры при лайке">
           Разлёт искр
         </StageChip>

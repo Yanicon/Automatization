@@ -102,7 +102,7 @@ export function Badge({
   children,
   title,
 }: {
-  tone?: 'neutral' | 'accent' | 'success' | 'warning' | 'error' | 'outline';
+  tone?: 'neutral' | 'accent' | 'success' | 'warning' | 'error' | 'outline' | 'figma';
   children: ReactNode;
   title?: string;
 }) {
@@ -173,8 +173,8 @@ export function ProgressRing({
         />
         <defs>
           <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#5e5ce6" />
-            <stop offset="100%" stopColor="#64d2ff" />
+            <stop offset="0%" stopColor="#0071e3" />
+            <stop offset="100%" stopColor="#64c8ff" />
           </linearGradient>
         </defs>
       </svg>

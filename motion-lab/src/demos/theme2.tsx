@@ -278,7 +278,7 @@ function CurveLab({ defaultPresetId, defaultDuration, caption, hint, stageLabel,
                   top: 0,
                   bottom: 0,
                   width: `${clock.progress * 100}%`,
-                  background: '#8a88ff',
+                  background: '#2997ff',
                   borderRadius: 4,
                 }}
               />
@@ -295,7 +295,7 @@ function CurveLab({ defaultPresetId, defaultDuration, caption, hint, stageLabel,
                   height: 11,
                   borderRadius: '50%',
                   background: '#fff',
-                  boxShadow: '0 0 8px rgba(138, 136, 255, 0.9)',
+                  boxShadow: '0 0 8px rgba(41, 151, 255, 0.9)',
                 }}
               />
             </div>

@@ -48,7 +48,7 @@ interface LessonViewProps {
 
 export function LessonView({ lesson, onOpenLesson, onBack }: LessonViewProps) {
   const { toast } = useToast();
-  const { progress, ready, setLessonCompleted, markVisited, setTaskDone, setChecklist } = useProgress();
+  const { progress, ready, setLessonCompleted, markVisited, setTaskDone } = useProgress();
   const reduceMotion = useReducedMotion();
 
   const [hintOpen, setHintOpen] = useState(false);
@@ -59,9 +59,7 @@ export function LessonView({ lesson, onOpenLesson, onBack }: LessonViewProps) {
   const { prev, next } = useMemo(() => lessonNeighbors(lesson), [lesson]);
   const status = lessonStatus(lesson, progress);
   const taskProgress = progress.tasks[lesson.id];
-  const checklist = taskProgress?.checklist ?? [false, false, false];
   const Demo = DEMO_REGISTRY[lesson.demoId];
-  const allChecked = checklist.every(Boolean);
 
   // Фиксируем визит (после загрузки прогресса) и сбрасываем локальные раскрытия
   useEffect(() => {
@@ -74,13 +72,9 @@ export function LessonView({ lesson, onOpenLesson, onBack }: LessonViewProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lesson.id, ready]);
 
-  const handleChecklist = (idx: number) => {
-    setChecklist(lesson.id, checklist.map((v, i) => (i === idx ? !v : v)));
-  };
-
   const handleComplete = () => {
     setLessonCompleted(lesson.id, true);
-    toast('Урок отмечен завершённым — меню программы заполнилось', 'success');
+    toast('Урок завершён — меню программы заполнилось', 'success');
     if (next) {
       // Дать галочке «дозаполниться» в меню, затем открыть следующий урок
       advanceTimer.current = window.setTimeout(() => onOpenLesson(next.id), reduceMotion ? 350 : 950);
@@ -158,13 +152,16 @@ export function LessonView({ lesson, onOpenLesson, onBack }: LessonViewProps) {
         </motion.section>
       )}
 
-      {/* Задание */}
-      <motion.section variants={item} className="task-panel" aria-label="Практическое задание">
+      {/* Домашнее задание в Figma */}
+      <motion.section variants={item} className="task-panel" aria-label="Домашнее задание в Figma">
         <div className="task-head">
           <div className="stack gap-2">
-            <Badge tone={taskProgress?.done ? 'success' : 'accent'}>
-              {taskProgress?.done ? '✓ Задание выполнено' : 'Попробуй повторить'}
-            </Badge>
+            <div className="task-badges">
+              <Badge tone="figma">Figma {lesson.task.tool === 'motion' ? 'Motion' : 'Prototype'}</Badge>
+              <Badge tone={taskProgress?.done ? 'success' : 'outline'}>
+                {taskProgress?.done ? '✓ Задание выполнено' : 'Практика'}
+              </Badge>
+            </div>
             <h2>Домашнее задание</h2>
           </div>
           {taskProgress?.done && (
@@ -175,6 +172,7 @@ export function LessonView({ lesson, onOpenLesson, onBack }: LessonViewProps) {
         </div>
         <div className="task-body">
           <p className="task-goal">{lesson.task.goal}</p>
+          {lesson.task.toolNote && <p className="task-toolnote small muted">{lesson.task.toolNote}</p>}
 
           <div>
             <p className="spec-title">Условия и ограничения</p>
@@ -186,6 +184,18 @@ export function LessonView({ lesson, onOpenLesson, onBack }: LessonViewProps) {
                 </li>
               ))}
             </ul>
+          </div>
+
+          <div>
+            <p className="spec-title">Как делать в Figma</p>
+            <ol className="stack gap-2 small task-list task-steps">
+              {lesson.task.steps.map((st, i) => (
+                <li key={i}>
+                  <span className="task-step-num" aria-hidden="true">{i + 1}</span>
+                  <span>{st}</span>
+                </li>
+              ))}
+            </ol>
           </div>
 
           <div>
@@ -205,7 +215,7 @@ export function LessonView({ lesson, onOpenLesson, onBack }: LessonViewProps) {
               {hintOpen ? 'Скрыть подсказку' : 'Показать подсказку'}
             </Button>
             <Button variant="ghost" size="sm" onClick={() => setSolutionOpen((v) => !v)} aria-expanded={solutionOpen}>
-              {solutionOpen ? 'Скрыть пример решения' : 'Показать пример решения'}
+              {solutionOpen ? 'Скрыть эталон' : 'Показать эталон'}
             </Button>
           </div>
 
@@ -223,27 +233,11 @@ export function LessonView({ lesson, onOpenLesson, onBack }: LessonViewProps) {
             </div>
           </Reveal>
 
-          <div>
-            <p className="spec-title">Чек-лист «Я повторил»</p>
-            <div className="stack gap-1">
-              {lesson.task.checklist.map((label, i) => (
-                <label key={i} className="check-item">
-                  <input type="checkbox" checked={checklist[i] ?? false} onChange={() => handleChecklist(i)} />
-                  <span>{label}</span>
-                </label>
-              ))}
-            </div>
-          </div>
-
           <div className="task-complete-row">
             {taskProgress?.done ? (
               <span className="badge badge-success">Задание отмечено выполненным</span>
             ) : (
-              <Button
-                onClick={() => setTaskDone(lesson.id, true)}
-                variant={allChecked ? 'primary' : 'secondary'}
-                title={allChecked ? 'Отметить задание выполненным' : 'Чек-лист поможет убедиться, что всё готово'}
-              >
+              <Button onClick={() => setTaskDone(lesson.id, true)}>
                 Отметить задание выполненным
               </Button>
             )}
@@ -269,8 +263,8 @@ export function LessonView({ lesson, onOpenLesson, onBack }: LessonViewProps) {
             </>
           ) : (
             <>
-              <b>Демо изучено, задание разобрано?</b>
-              <p className="small muted">Отметьте урок — галочка появится в меню программы слева.</p>
+              <b>Демо изучено, домашнее задание разобрано?</b>
+              <p className="small muted">Завершите урок одним нажатием — галочка появится в меню программы слева.</p>
             </>
           )}
         </div>

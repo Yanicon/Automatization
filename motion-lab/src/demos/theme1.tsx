@@ -14,7 +14,7 @@ const STAGE_W = 720;
 /* ---------- 1.1 Motion — это изменение во времени ---------- */
 
 export function DemoT1Motion() {
-  const [duration, setDuration] = useState(600);
+  const [duration, setDuration] = useState(700);
   const [propsOn, setPropsOn] = useState({ pos: true, scale: true, opacity: true, color: true });
   const clock = useClock(duration, { autoplay: true, loop: true });
 
@@ -39,7 +39,7 @@ export function DemoT1Motion() {
               opacity: propsOn.opacity ? 0.25 + e * 0.75 : 1,
             }}
           >
-            <Ball size={54} color={propsOn.color ? mixColor(e) : '#8a88ff'} />
+            <Ball size={54} color={propsOn.color ? mixColor(e) : '#2997ff'} />
           </div>
           <span className="stage-readout" style={{ position: 'absolute', right: 18, top: 40 }}>
             t = {(clock.t / 1000).toFixed(2)} с · прогресс {(e * 100).toFixed(0)}%
@@ -52,7 +52,7 @@ export function DemoT1Motion() {
         <StageChip on={propsOn.scale} onClick={() => setPropsOn((s) => ({ ...s, scale: !s.scale }))}>Масштаб</StageChip>
         <StageChip on={propsOn.opacity} onClick={() => setPropsOn((s) => ({ ...s, opacity: !s.opacity }))}>Прозрачность</StageChip>
         <StageChip on={propsOn.color} onClick={() => setPropsOn((s) => ({ ...s, color: !s.color }))}>Цвет</StageChip>
-        <Param label="Длительность" value={duration} min={200} max={900} step={20} onChange={setDuration} format={(v) => `${Math.round(v)} мс`} />
+        <Param label="Длительность" value={duration} min={150} max={2000} step={20} onChange={setDuration} format={(v) => `${Math.round(v)} мс`} />
       </div>
     </div>
   );
@@ -133,7 +133,7 @@ export function DemoT1Keyframes() {
           {/* Шкала времени с маркером */}
           <div style={{ position: 'absolute', left: '6%', right: '12%', bottom: 36 }}>
             <div style={{ height: 3, borderRadius: 3, background: 'rgba(255,255,255,0.15)', position: 'relative' }}>
-              <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${t * 100}%`, background: '#8a88ff', borderRadius: 3 }} />
+              <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${t * 100}%`, background: '#2997ff', borderRadius: 3 }} />
               <span style={{ position: 'absolute', left: `${t * 100}%`, top: '50%', transform: 'translate(-50%,-50%)', width: 11, height: 11, borderRadius: '50%', background: '#fff' }} />
               {[50].map((p) => (
                 <span key={p} style={{ position: 'absolute', left: `${p}%`, top: -4, width: 1.5, height: 11, background: 'rgba(255,255,255,0.35)' }} />
@@ -156,7 +156,7 @@ export function DemoT1Keyframes() {
 
 export function DemoT1Duration() {
   const [delay, setDelay] = useState(0);
-  const duration = 2600; // общая шкала демо
+  const duration = 3000; // общая шкала демо
   const clock = useClock(duration, { autoplay: true, loop: true });
 
   const variants = [
@@ -204,7 +204,7 @@ export function DemoT1Duration() {
       </DemoStage>
       <div className="demo-controls" role="group" aria-label="Параметры демо">
         <PlaybackBar clock={clock} />
-        <Param label="Задержка (delay)" value={delay} min={0} max={400} step={10} onChange={setDelay} format={(v) => `${Math.round(v)} мс`} />
+        <Param label="Задержка (delay)" value={delay} min={0} max={600} step={10} onChange={setDelay} format={(v) => `${Math.round(v)} мс`} />
       </div>
     </div>
   );
@@ -242,7 +242,7 @@ export function DemoT1Distance() {
                   }}
                 >
                   <div className="stage-card" style={{ width: 170, height: 92, display: 'flex', flexDirection: 'column', gap: 8, justifyContent: 'center' }}>
-                    <span style={{ width: '70%', height: 8, borderRadius: 4, background: 'rgba(138,136,255,0.6)' }} />
+                    <span style={{ width: '70%', height: 8, borderRadius: 4, background: 'rgba(41,151,255,0.6)' }} />
                     <span style={{ width: '52%', height: 6, borderRadius: 3, background: 'rgba(255,255,255,0.25)' }} />
                     <span style={{ width: '62%', height: 6, borderRadius: 3, background: 'rgba(255,255,255,0.25)' }} />
                   </div>
@@ -261,7 +261,7 @@ export function DemoT1Distance() {
           {(t / 1000).toFixed(2)} с
         </span>
         <Param label="Дистанция правой карточки" value={distance} min={40} max={240} step={4} onChange={(v) => { setDistance(v); clock.replay(); }} format={(v) => `${Math.round(v)} px`} />
-        <Param label="Длительность" value={duration} min={160} max={800} step={20} onChange={(v) => { setDuration(v); clock.replay(); }} format={(v) => `${Math.round(v)} мс`} />
+        <Param label="Длительность" value={duration} min={150} max={1000} step={20} onChange={(v) => { setDuration(v); clock.replay(); }} format={(v) => `${Math.round(v)} мс`} />
       </div>
     </div>
   );
@@ -272,7 +272,8 @@ export function DemoT1Distance() {
 export function DemoT1Combine() {
   const [mode, setMode] = useState<'balanced' | 'overdone'>('balanced');
   const [propsOn, setPropsOn] = useState({ pos: true, opacity: true, scale: true });
-  const clock = useClock(420, { autoplay: true, loop: true });
+  const [duration, setDuration] = useState(600);
+  const clock = useClock(duration, { autoplay: true, loop: true });
 
   const raw = clock.progress;
   const ping = raw < 0.5 ? raw * 2 : 2 - raw * 2; // появление → исчезновение
@@ -295,8 +296,8 @@ export function DemoT1Combine() {
               opacity,
               width: 280,
               borderRadius: 18,
-              background: 'linear-gradient(150deg, rgba(138,136,255,0.28), rgba(100,210,255,0.14))',
-              border: '1px solid rgba(138,136,255,0.5)',
+              background: 'linear-gradient(150deg, rgba(41,151,255,0.28), rgba(29,109,233,0.14))',
+              border: '1px solid rgba(41,151,255,0.5)',
               padding: '20px 22px',
               color: 'var(--stage-text)',
             }}
@@ -321,6 +322,7 @@ export function DemoT1Combine() {
         <StageChip on={propsOn.pos} onClick={() => setPropsOn((s) => ({ ...s, pos: !s.pos }))}>Позиция</StageChip>
         <StageChip on={propsOn.opacity} onClick={() => setPropsOn((s) => ({ ...s, opacity: !s.opacity }))}>Opacity</StageChip>
         <StageChip on={propsOn.scale} onClick={() => setPropsOn((s) => ({ ...s, scale: !s.scale }))}>Scale</StageChip>
+        <Param label="Длительность" value={duration} min={300} max={1400} step={20} onChange={setDuration} format={(v) => `${Math.round(v)} мс`} />
       </div>
     </div>
   );
