@@ -1,0 +1,711 @@
+     1→/* ============================================================
+     2→   Motion Lab — Тема 3: Кнопки и интерактивность. Демо-компоненты.
+     3→   Все демо реагируют на реальный пользовательский ввод:
+     4→   состояния hover / press / loading / result управляются
+     5→   событиями мыши, указателя и клавиатуры, а не проигрыванием.
+     6→   ============================================================ */
+     7→
+     8→import {
+     9→  useCallback,
+    10→  useEffect,
+    11→  useRef,
+    12→  useState,
+    13→  type FC,
+    14→  type KeyboardEvent as ReactKeyboardEvent,
+    15→  type MouseEvent as ReactMouseEvent,
+    16→} from 'react';
+    17→import { DemoStage, Param, Segmented, StageChip } from './ui';
+    18→import { clamp01, easeOut, easeOutBack, lerp } from './motion';
+    19→
+    20→/* ---------- Общие помощники ---------- */
+    21→
+    22→const STANDARD_EASE = 'cubic-bezier(0.4, 0, 0.2, 1)';
+    23→const SPRING_EASE = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
+    24→
+    25→/** setTimeout-таймеры с автоматической очисткой при размонтировании */
+    26→function useTimers() {
+    27→  const idsRef = useRef<number[]>([]);
+    28→  const set = useCallback((fn: () => void, delay: number) => {
+    29→    const id = window.setTimeout(fn, delay);
+    30→    idsRef.current.push(id);
+    31→    return id;
+    32→  }, []);
+    33→  const clearAll = useCallback(() => {
+    34→    idsRef.current.forEach((id) => window.clearTimeout(id));
+    35→    idsRef.current = [];
+    36→  }, []);
+    37→  useEffect(() => clearAll, [clearAll]);
+    38→  return { set, clearAll };
+    39→}
+    40→
+    41→/* ---------- 3.1 Hover и press: состояния кнопки ---------- */
+    42→
+    43→export const DemoT3HoverPress: FC = () => {
+    44→  const [lift, setLift] = useState(3);
+    45→  const [compress, setCompress] = useState(0.96);
+    46→  const [dur, setDur] = useState(160);
+    47→  const [hovered, setHovered] = useState(false);
+    48→  const [pressed, setPressed] = useState(false);
+    49→  const [focused, setFocused] = useState(false);
+    50→
+    51→  const idle = !hovered && !pressed && !focused;
+    52→  const shadow = pressed
+    53→    ? '0 3px 10px rgba(94, 92, 230, 0.4)'
+    54→    : hovered
+    55→      ? '0 16px 34px rgba(94, 92, 230, 0.5)'
+    56→      : '0 8px 20px rgba(94, 92, 230, 0.28)';
+    57→  const ring = focused ? ', 0 0 0 4px rgba(41, 151, 255, 0.35)' : '';
+    58→  const transform = pressed
+    59→    ? `translateY(0) scale(${compress.toFixed(2)})`
+    60→    : hovered
+    61→      ? `translateY(-${lift}px) scale(1)`
+    62→      : 'translateY(0) scale(1)';
+    63→
+    64→  const rows = [
+    65→    { key: 'idle', on: idle },
+    66→    { key: 'hover', on: hovered && !pressed },
+    67→    { key: 'active', on: pressed },
+    68→    { key: 'focus', on: focused },
+    69→  ];
+    70→
+    71→  const handleKeyDown = (e: ReactKeyboardEvent<HTMLButtonElement>) => {
+    72→    if (e.key === ' ' || e.key === 'Enter') setPressed(true);
+    73→  };
+    74→  const handleKeyUp = (e: ReactKeyboardEvent<HTMLButtonElement>) => {
+    75→    if (e.key === ' ' || e.key === 'Enter') setPressed(false);
+    76→  };
+    77→
+    78→  return (
+    79→    <div className="demo-card">
+    80→      <DemoStage
+    81→        caption="Состояния кнопки в реальном времени"
+    82→        hint="Наведите курсор и нажмите кнопку · клавиша Tab переводит фокус"
+    83→        label="Демонстрация состояний кнопки: idle, hover, active, focus"
+    84→      >
+    85→        <div
+    86→          style={{
+    87→            display: 'flex',
+    88→            alignItems: 'center',
+    89→            justifyContent: 'center',
+    90→            gap: 56,
+    91→            flexWrap: 'wrap',
+    92→            width: '100%',
+    93→            padding: '0 24px',
+    94→          }}
+    95→        >
+    96→          <button
+    97→            type="button"
+    98→            className="demo-btn"
+    99→            style={{
+   100→              transform,
+   101→              boxShadow: shadow + ring,
+   102→              transition: `transform ${dur}ms ${STANDARD_EASE}, box-shadow ${dur}ms ${STANDARD_EASE}`,
+   103→            }}
+   104→            onMouseEnter={() => setHovered(true)}
+   105→            onMouseLeave={() => {
+   106→              setHovered(false);
+   107→              setPressed(false);
+   108→            }}
+   109→            onPointerDown={() => setPressed(true)}
+   110→            onPointerUp={() => setPressed(false)}
+   111→            onPointerCancel={() => setPressed(false)}
+   112→            onFocus={() => setFocused(true)}
+   113→            onBlur={() => setFocused(false)}
+   114→            onKeyDown={handleKeyDown}
+   115→            onKeyUp={handleKeyUp}
+   116→          >
+   117→            Живая кнопка
+   118→          </button>
+   119→          <div className="state-inspector" aria-hidden="true">
+   120→            {rows.map((r) => (
+   121→              <div
+   122→                key={r.key}
+   123→                className="state-row"
+   124→                style={{
+   125→                  background: r.on ? 'rgba(41, 151, 255, 0.14)' : 'transparent',
+   126→                  borderRadius: 8,
+   127→                  padding: '5px 10px',
+   128→                  transition: 'background 120ms',
+   129→                }}
+   130→              >
+   131→                <b>{r.key}</b>
+   132→                <span className={`led${r.on ? ' on' : ''}`} />
+   133→              </div>
+   134→            ))}
+   135→          </div>
+   136→        </div>
+   137→        <span className="stage-readout" style={{ position: 'absolute', right: 18, bottom: 34 }}>
+   138→          transform: {transform} · {dur} мс
+   139→        </span>
+   140→      </DemoStage>
+   141→      <div className="demo-controls" role="group" aria-label="Параметры демо">
+   142→        <Param label="Подъём при hover" value={lift} min={0} max={8} step={1} onChange={setLift} format={(v) => `${Math.round(v)} px`} />
+   143→        <Param label="Сжатие при нажатии" value={compress} min={0.9} max={1} step={0.01} onChange={setCompress} format={(v) => v.toFixed(2)} />
+   144→        <Param label="Длительность отклика" value={dur} min={60} max={500} step={10} onChange={setDur} format={(v) => `${Math.round(v)} мс`} />
+   145→      </div>
+   146→    </div>
+   147→  );
+   148→};
+   149→
+   150→/* ---------- 3.2 Feedback на действие ---------- */
+   151→
+   152→type FeedbackMode = 'ripple' | 'pulse' | 'none';
+   153→
+   154→interface Ripple {
+   155→  id: number;
+   156→  x: number;
+   157→  y: number;
+   158→}
+   159→
+   160→export const DemoT3Feedback: FC = () => {
+   161→  const [mode, setMode] = useState<FeedbackMode>('ripple');
+   162→  const [dur, setDur] = useState(280);
+   163→  const [count, setCount] = useState(0);
+   164→  const [ripples, setRipples] = useState<Ripple[]>([]);
+   165→  const [pulsing, setPulsing] = useState(false);
+   166→  const rippleIdRef = useRef(0);
+   167→  const { set: setTimer } = useTimers();
+   168→
+   169→  const handleClick = (e: ReactMouseEvent<HTMLButtonElement>) => {
+   170→    setCount((c) => c + 1);
+   171→    if (mode === 'none') return;
+   172→    if (mode === 'ripple') {
+   173→      const rect = e.currentTarget.getBoundingClientRect();
+   174→      // Клик с клавиатуры (Enter) приходит без координат — волна из центра
+   175→      const fromKeyboard = e.detail === 0 && e.clientX === 0 && e.clientY === 0;
+   176→      const x = fromKeyboard ? rect.width / 2 : e.clientX - rect.left;
+   177→      const y = fromKeyboard ? rect.height / 2 : e.clientY - rect.top;
+   178→      const id = ++rippleIdRef.current;
+   179→      setRipples((rs) => [...rs, { id, x, y }]);
+   180→      setTimer(() => setRipples((rs) => rs.filter((r) => r.id !== id)), dur + 100);
+   181→    } else {
+   182→      setPulsing(true);
+   183→      setTimer(() => setPulsing(false), dur);
+   184→    }
+   185→  };
+   186→
+   187→  const feedbackDur = Math.max(80, Math.round(dur * 0.7));
+   188→
+   189→  return (
+   190→    <div className="demo-card">
+   191→      <DemoStage
+   192→        caption="Feedback: отклик в тот же кадр"
+   193→        hint="Кликните кнопку — волна стартует от точки касания"
+   194→        label="Демонстрация мгновенного отклика кнопки: ripple, пульс или его отсутствие"
+   195→      >
+   196→        <button
+   197→          type="button"
+   198→          className="demo-btn"
+   199→          onClick={handleClick}
+   200→          style={{
+   201→            minWidth: 220,
+   202→            transform: pulsing ? 'scale(0.94)' : 'scale(1)',
+   203→            filter: pulsing ? 'brightness(1.4)' : 'brightness(1)',
+   204→            transition: `transform ${feedbackDur}ms ${STANDARD_EASE}, filter ${feedbackDur}ms ${STANDARD_EASE}, background 160ms`,
+   205→          }}
+   206→        >
+   207→          Нажми и почувствуй
+   208→          {ripples.map((r) => (
+   209→            <span key={r.id} className="ripple" style={{ left: r.x, top: r.y, animationDuration: `${dur}ms` }} />
+   210→          ))}
+   211→        </button>
+   212→        <div style={{ position: 'absolute', right: 18, top: 14, display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-end' }}>
+   213→          <span className="stage-readout" aria-live="polite" style={{ fontVariantNumeric: 'tabular-nums' }}>
+   214→            Нажатий: {count}
+   215→          </span>
+   216→          {mode === 'none' && <span className="badge badge-warning">Действие без отклика — «мёртвая» кнопка</span>}
+   217→        </div>
+   218→      </DemoStage>
+   219→      <div className="demo-controls" role="group" aria-label="Параметры демо">
+   220→        <Segmented
+   221→          ariaLabel="Тип отклика на нажатие"
+   222→          options={[
+   223→            { value: 'ripple', label: 'Ripple' },
+   224→            { value: 'pulse', label: 'Пульс' },
+   225→            { value: 'none', label: 'Без отклика' },
+   226→          ]}
+   227→          value={mode}
+   228→          onChange={setMode}
+   229→        />
+   230→        <Param label="Длительность отклика" value={dur} min={80} max={600} step={10} onChange={setDur} format={(v) => `${Math.round(v)} мс`} />
+   231→      </div>
+   232→    </div>
+   233→  );
+   234→};
+   235→
+   236→/* ---------- 3.3 Loading: ожидание результата ---------- */
+   237→
+   238→type LockMode = 'on' | 'off';
+   239→
+   240→export const DemoT3Loading: FC = () => {
+   241→  const [lock, setLock] = useState<LockMode>('on');
+   242→  const [dur, setDur] = useState(200);
+   243→  const [loading, setLoading] = useState(false);
+   244→  const [sent, setSent] = useState(0);
+   245→  const [dupes, setDupes] = useState(0);
+   246→  const [lastMs, setLastMs] = useState<number | null>(null);
+   247→  const startRef = useRef(0);
+   248→  const { set: setTimer } = useTimers();
+   249→
+   250→  const beginSend = () => {
+   251→    startRef.current = performance.now();
+   252→    setLoading(true);
+   253→    setSent((s) => s + 1);
+   254→    setTimer(() => {
+   255→      setLoading(false);
+   256→      setLastMs(Math.round(performance.now() - startRef.current));
+   257→    }, 1200 + Math.random() * 800);
+   258→  };
+   259→
+   260→  const handleClick = () => {
+   261→    if (loading) {
+   262→      // Блокировка выключена: нажатие во время отправки — дубликат
+   263→      setDupes((d) => d + 1);
+   264→      setSent((s) => s + 1);
+   265→      return;
+   266→    }
+   267→    beginSend();
+   268→  };
+   269→
+   270→  return (
+   271→    <div className="demo-card">
+   272→      <DemoStage
+   273→        caption="Loading: блокировка и честное ожидание"
+   274→        hint="Нажмите кнопку, затем во время отправки попробуйте нажать снова"
+   275→        label="Демонстрация состояния загрузки кнопки со спиннером и блокировкой повторных нажатий"
+   276→      >
+   277→        <button
+   278→          type="button"
+   279→          className="demo-btn"
+   280→          onClick={handleClick}
+   281→          disabled={loading && lock === 'on'}
+   282→          aria-busy={loading}
+   283→          style={{
+   284→            minWidth: 210,
+   285→            background: loading ? '#0060c9' : '#0071e3',
+   286→            boxShadow: loading ? '0 4px 12px rgba(94, 92, 230, 0.25)' : '0 8px 20px rgba(94, 92, 230, 0.28)',
+   287→            transition: `background ${dur}ms ${STANDARD_EASE}, box-shadow ${dur}ms ${STANDARD_EASE}, transform ${dur}ms ${STANDARD_EASE}, opacity 160ms`,
+   288→          }}
+   289→        >
+   290→          {loading ? (
+   291→            <>
+   292→              <span className="demo-spin" aria-hidden="true" />
+   293→              Отправляем…
+   294→            </>
+   295→          ) : (
+   296→            'Отправить форму'
+   297→          )}
+   298→        </button>
+   299→        <div style={{ position: 'absolute', right: 18, top: 14, display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-end' }}>
+   300→          <span className="stage-readout" aria-live="polite" style={{ fontVariantNumeric: 'tabular-nums' }}>
+   301→            Отправок: {sent}
+   302→            {dupes > 0 ? ` · дубликатов: ${dupes}` : ''}
+   303→          </span>
+   304→          {lastMs !== null && !loading && (
+   305→            <span className="stage-readout" style={{ fontVariantNumeric: 'tabular-nums' }}>
+   306→              Последняя операция: {lastMs} мс
+   307→            </span>
+   308→          )}
+   309→          {dupes > 0 && <span className="badge badge-warning">Дубликаты: кнопку нажали во время отправки</span>}
+   310→        </div>
+   311→      </DemoStage>
+   312→      <div className="demo-controls" role="group" aria-label="Параметры демо">
+   313→        <Segmented
+   314→          ariaLabel="Блокировать кнопку на время загрузки"
+   315→          options={[
+   316→            { value: 'on', label: 'Блокировка: вкл' },
+   317→            { value: 'off', label: 'Блокировка: выкл' },
+   318→          ]}
+   319→          value={lock}
+   320→          onChange={setLock}
+   321→        />
+   322→        <Param label="Длительность перехода" value={dur} min={100} max={600} step={10} onChange={setDur} format={(v) => `${Math.round(v)} мс`} />
+   323→      </div>
+   324→    </div>
+   325→  );
+   326→};
+   327→
+   328→/* ---------- 3.4 Success и error после операции ---------- */
+   329→
+   330→type ResultMode = 'full' | 'color';
+   331→type OpState = 'idle' | 'loading' | 'success' | 'error';
+   332→
+   333→const CheckIcon = () => (
+   334→  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+   335→    <path d="M3 8.6 6.4 12 13 4.6" />
+   336→  </svg>
+   337→);
+   338→
+   339→const CrossIcon = () => (
+   340→  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+   341→    <path d="M4.2 4.2 11.8 11.8" />
+   342→    <path d="M11.8 4.2 4.2 11.8" />
+   343→  </svg>
+   344→);
+   345→
+   346→export const DemoT3SuccessError: FC = () => {
+   347→  const [mode, setMode] = useState<ResultMode>('full');
+   348→  const [dur, setDur] = useState(240);
+   349→  const [op, setOp] = useState<OpState>('idle');
+   350→  const [runs, setRuns] = useState(0);
+   351→  const { set: setTimer, clearAll } = useTimers();
+   352→
+   353→  const startOperation = () => {
+   354→    if (op !== 'idle') return;
+   355→    clearAll();
+   356→    setRuns((r) => r + 1);
+   357→    setOp('loading');
+   358→    setTimer(() => {
+   359→      setOp(Math.random() < 0.5 ? 'success' : 'error');
+   360→      setTimer(() => setOp('idle'), 2500);
+   361→    }, 1400);
+   362→  };
+   363→
+   364→  const isResult = op === 'success' || op === 'error';
+   365→  const bg = op === 'success' ? '#34c759' : op === 'error' ? '#ff3b30' : op === 'loading' ? '#0060c9' : '#0071e3';
+   366→  const stateText =
+   367→    op === 'idle'
+   368→      ? 'Кнопка готова к запуску'
+   369→      : op === 'loading'
+   370→        ? 'Операция выполняется…'
+   371→        : op === 'success'
+   372→          ? 'Успех: операция завершена'
+   373→          : 'Ошибка: операция не удалась';
+   374→
+   375→  const channels = [
+   376→    { key: 'Иконка', on: isResult && mode === 'full' },
+   377→    { key: 'Текст', on: isResult && mode === 'full' },
+   378→    { key: 'Цвет', on: isResult },
+   379→  ];
+   380→
+   381→  return (
+   382→    <div className="demo-card">
+   383→      <DemoStage
+   384→        caption="Три канала результата: иконка · текст · цвет"
+   385→        hint="Запустите операцию и дождитесь результата — кнопка сама вернётся в idle"
+   386→        label="Демонстрация показа результата операции иконкой, текстом и цветом"
+   387→      >
+   388→        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 56, flexWrap: 'wrap', width: '100%', padding: '0 24px' }}>
+   389→          <button
+   390→            type="button"
+   391→            className="demo-btn"
+   392→            onClick={startOperation}
+   393→            disabled={op === 'loading'}
+   394→            aria-busy={op === 'loading'}
+   395→            style={{
+   396→              minWidth: 230,
+   397→              background: bg,
+   398→              transform: isResult ? 'scale(1.04)' : 'scale(1)',
+   399→              boxShadow: isResult
+   400→                ? op === 'success'
+   401→                  ? '0 10px 26px rgba(52, 199, 89, 0.45)'
+   402→                  : '0 10px 26px rgba(255, 59, 48, 0.45)'
+   403→                : '0 8px 20px rgba(94, 92, 230, 0.28)',
+   404→              transition: `background ${dur}ms ${STANDARD_EASE}, transform ${dur}ms ${STANDARD_EASE}, box-shadow ${dur}ms ${STANDARD_EASE}, opacity 160ms`,
+   405→            }}
+   406→          >
+   407→            {op === 'loading' && (
+   408→              <>
+   409→                <span className="demo-spin" aria-hidden="true" />
+   410→                Отправляем…
+   411→              </>
+   412→            )}
+   413→            {op === 'idle' && 'Выполнить операцию'}
+   414→            {op === 'success' && mode === 'full' && (
+   415→              <>
+   416→                <CheckIcon /> Готово
+   417→              </>
+   418→            )}
+   419→            {op === 'error' && mode === 'full' && (
+   420→              <>
+   421→                <CrossIcon /> Ошибка
+   422→              </>
+   423→            )}
+   424→            {isResult && mode === 'color' && 'Выполнить операцию'}
+   425→          </button>
+   426→          <div className="state-inspector" aria-hidden="true">
+   427→            {channels.map((c) => (
+   428→              <div
+   429→                key={c.key}
+   430→                className="state-row"
+   431→                style={{
+   432→                  background: c.on ? 'rgba(41, 151, 255, 0.14)' : 'transparent',
+   433→                  borderRadius: 8,
+   434→                  padding: '5px 10px',
+   435→                  transition: 'background 120ms',
+   436→                }}
+   437→              >
+   438→                <b>{c.key}</b>
+   439→                <span className={`led${c.on ? ' on' : ''}`} />
+   440→              </div>
+   441→            ))}
+   442→          </div>
+   443→        </div>
+   444→        <div style={{ position: 'absolute', right: 18, top: 14, display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-end' }}>
+   445→          <span className="stage-readout" aria-live="polite">
+   446→            {stateText}
+   447→          </span>
+   448→          <span className="stage-readout" style={{ fontVariantNumeric: 'tabular-nums' }}>
+   449→            Операций: {runs}
+   450→          </span>
+   451→          {mode === 'color' && isResult && <span className="badge badge-warning">Только цвет: нечитаемо при дальтонизме</span>}
+   452→        </div>
+   453→      </DemoStage>
+   454→      <div className="demo-controls" role="group" aria-label="Параметры демо">
+   455→        <Segmented
+   456→          ariaLabel="Каналы показа результата"
+   457→          options={[
+   458→            { value: 'full', label: 'Иконка + текст' },
+   459→            { value: 'color', label: 'Только цвет' },
+   460→          ]}
+   461→          value={mode}
+   462→          onChange={setMode}
+   463→        />
+   464→        <Param label="Длительность смены состояния" value={dur} min={80} max={600} step={10} onChange={setDur} format={(v) => `${Math.round(v)} мс`} />
+   465→      </div>
+   466→    </div>
+   467→  );
+   468→};
+   469→
+   470→/* ---------- 3.5 Микроинтеракция «лайк» ---------- */
+   471→
+   472→interface Spark {
+   473→  id: number;
+   474→  dx: number;
+   475→  dy: number;
+   476→  delay: number;
+   477→  color: string;
+   478→  size: number;
+   479→}
+   480→
+   481→const SPARK_COLORS = ['#ff5c7a', '#ffd166', '#2997ff', '#64c8ff'];
+   482→const HEART_PATH =
+   483→  'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z';
+   484→
+   485→export const DemoT3Micro: FC = () => {
+   486→  const [pulseDur, setPulseDur] = useState(320);
+   487→  const [sparksOn, setSparksOn] = useState(true);
+   488→  const [liked, setLiked] = useState(false);
+   489→  const [likes, setLikes] = useState(128);
+   490→  const [scale, setScale] = useState(1);
+   491→  const [scaleTransition, setScaleTransition] = useState(`transform 160ms ${SPRING_EASE}`);
+   492→  const [pop, setPop] = useState(false);
+   493→  const [plus, setPlus] = useState(false);
+   494→  const [sparks, setSparks] = useState<Spark[]>([]);
+   495→  const [burst, setBurst] = useState(false);
+   496→  const [hovered, setHovered] = useState(false);
+   497→
+   498→  const pulseRafRef = useRef<number | null>(null);
+   499→  const sparkIdRef = useRef(0);
+   500→  const { set: setTimer } = useTimers();
+   501→
+   502→  useEffect(
+   503→    () => () => {
+   504→      if (pulseRafRef.current !== null) cancelAnimationFrame(pulseRafRef.current);
+   505→    },
+   506→    [],
+   507→  );
+   508→
+   509→  /** Пульс лайка: мгновенное сжатие 0.9 → рывок к 1.3 (easeOutBack) → мягкий возврат к 1 */
+   510→  const runPulse = useCallback((duration: number) => {
+   511→    if (pulseRafRef.current !== null) cancelAnimationFrame(pulseRafRef.current);
+   512→    const back = easeOutBack(1.7);
+   513→    const t0 = performance.now();
+   514→    const holdMs = 70; // мгновенное сжатие перед пружиной
+   515→    setScaleTransition('none');
+   516→    const step = (now: number) => {
+   517→      const t = now - t0 - holdMs;
+   518→      if (t < 0) {
+   519→        setScale(0.9);
+   520→        pulseRafRef.current = requestAnimationFrame(step);
+   521→        return;
+   522→      }
+   523→      const p = clamp01(t / duration);
+   524→      const s = p < 0.55 ? lerp(0.9, 1.32, back(p / 0.55)) : lerp(1.32, 1, easeOut((p - 0.55) / 0.45));
+   525→      setScale(s);
+   526→      if (p < 1) {
+   527→        pulseRafRef.current = requestAnimationFrame(step);
+   528→      } else {
+   529→        setScale(1);
+   530→        setScaleTransition(`transform 160ms ${SPRING_EASE}`);
+   531→        pulseRafRef.current = null;
+   532→      }
+   533→    };
+   534→    pulseRafRef.current = requestAnimationFrame(step);
+   535→  }, []);
+   536→
+   537→  /** Семь искр: у каждой свой угол, дистанция и задержка старта */
+   538→  const spawnSparks = useCallback(() => {
+   539→    const n = 7;
+   540→    const arr: Spark[] = [];
+   541→    for (let i = 0; i < n; i++) {
+   542→      const angle = (Math.PI * 2 * i) / n - Math.PI / 2 + (Math.random() * 0.5 - 0.25);
+   543→      const dist = 26 + Math.random() * 22;
+   544→      arr.push({
+   545→        id: ++sparkIdRef.current,
+   546→        dx: Math.cos(angle) * dist,
+   547→        dy: Math.sin(angle) * dist,
+   548→        delay: i * 14,
+   549→        color: SPARK_COLORS[i % SPARK_COLORS.length],
+   550→        size: 4 + Math.random() * 3,
+   551→      });
+   552→    }
+   553→    setBurst(false);
+   554→    setSparks(arr);
+   555→    // Два кадра: сначала фиксируем стартовые позиции, затем запускаем разлёт
+   556→    requestAnimationFrame(() => requestAnimationFrame(() => setBurst(true)));
+   557→    setTimer(() => {
+   558→      setSparks([]);
+   559→      setBurst(false);
+   560→    }, 680);
+   561→  }, [setTimer]);
+   562→
+   563→  const handleLike = () => {
+   564→    if (!liked) {
+   565→      setLiked(true);
+   566→      setLikes((v) => v + 1);
+   567→      runPulse(pulseDur);
+   568→      if (sparksOn) spawnSparks();
+   569→      setPop(true);
+   570→      setTimer(() => setPop(false), 170);
+   571→      setPlus(true);
+   572→      setTimer(() => setPlus(false), 640);
+   573→    } else {
+   574→      // Обратный переход нарочно сдержаннее: без искр и без pop
+   575→      if (pulseRafRef.current !== null) {
+   576→        cancelAnimationFrame(pulseRafRef.current);
+   577→        pulseRafRef.current = null;
+   578→      }
+   579→      setLiked(false);
+   580→      setLikes((v) => v - 1);
+   581→      setPlus(false);
+   582→      setPop(false);
+   583→      setScaleTransition(`transform 150ms ${STANDARD_EASE}`);
+   584→      setScale(0.94);
+   585→      setTimer(() => setScale(1), 90);
+   586→    }
+   587→  };
+   588→
+   589→  return (
+   590→    <div className="demo-card">
+   591→      <DemoStage
+   592→        caption="Триггер → правило → feedback → результат"
+   593→        hint="Нажмите сердце, затем снимите лайк повторным кликом"
+   594→        label="Демонстрация микроинтеракции лайка: сжатие, заливка сердца, пружинный пульс, счётчик и искры"
+   595→      >
+   596→        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 40, width: '100%' }}>
+   597→          <div style={{ position: 'relative' }}>
+   598→            <button
+   599→              type="button"
+   600→              className="demo-btn"
+   601→              onClick={handleLike}
+   602→              onMouseEnter={() => setHovered(true)}
+   603→              onMouseLeave={() => setHovered(false)}
+   604→              aria-pressed={liked}
+   605→              aria-label={liked ? 'Убрать лайк' : 'Поставить лайк'}
+   606→              style={{
+   607→                background: 'transparent',
+   608→                padding: 14,
+   609→                minWidth: 0,
+   610→                boxShadow: hovered ? '0 0 0 2px rgba(255, 92, 122, 0.45)' : '0 0 0 2px rgba(255, 255, 255, 0.14)',
+   611→                transition: 'box-shadow 160ms',
+   612→              }}
+   613→            >
+   614→              <span
+   615→                style={{
+   616→                  display: 'block',
+   617→                  transform: `scale(${scale.toFixed(3)})`,
+   618→                  transition: scaleTransition,
+   619→                  willChange: 'transform',
+   620→                }}
+   621→              >
+   622→                <svg
+   623→                  width={34}
+   624→                  height={34}
+   625→                  viewBox="0 0 24 24"
+   626→                  aria-hidden="true"
+   627→                  style={{
+   628→                    display: 'block',
+   629→                    fill: '#ff5c7a',
+   630→                    fillOpacity: liked ? 1 : 0,
+   631→                    stroke: '#ff5c7a',
+   632→                    strokeWidth: liked ? 1.5 : 2,
+   633→                    strokeLinejoin: 'round',
+   634→                    transition: `fill-opacity 220ms ${STANDARD_EASE}, stroke-width 220ms ${STANDARD_EASE}`,
+   635→                  }}
+   636→                >
+   637→                  <path d={HEART_PATH} />
+   638→                </svg>
+   639→              </span>
+   640→            </button>
+   641→            {sparks.map((s) => (
+   642→              <span
+   643→                key={s.id}
+   644→                aria-hidden="true"
+   645→                style={{
+   646→                  position: 'absolute',
+   647→                  left: '50%',
+   648→                  top: '46%',
+   649→                  width: s.size,
+   650→                  height: s.size,
+   651→                  borderRadius: '50%',
+   652→                  background: s.color,
+   653→                  transform: burst
+   654→                    ? `translate(calc(-50% + ${s.dx}px), calc(-50% + ${s.dy}px)) scale(0.2)`
+   655→                    : 'translate(-50%, -50%) scale(1)',
+   656→                  opacity: burst ? 0 : 0.9,
+   657→                  transition: `transform 440ms cubic-bezier(0, 0, 0.58, 1) ${s.delay}ms, opacity 440ms linear ${s.delay}ms`,
+   658→                  pointerEvents: 'none',
+   659→                }}
+   660→              />
+   661→            ))}
+   662→            <span
+   663→              aria-hidden="true"
+   664→              style={{
+   665→                position: 'absolute',
+   666→                left: '50%',
+   667→                top: -14,
+   668→                transform: plus ? 'translate(-50%, -16px)' : 'translate(-50%, 0)',
+   669→                opacity: plus ? 1 : 0,
+   670→                transition: `transform 300ms cubic-bezier(0, 0, 0.58, 1), opacity 300ms`,
+   671→                fontWeight: 700,
+   672→                fontSize: 13,
+   673→                color: '#ff5c7a',
+   674→                pointerEvents: 'none',
+   675→              }}
+   676→            >
+   677→              +1
+   678→            </span>
+   679→          </div>
+   680→          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2 }}>
+   681→            <span
+   682→              style={{
+   683→                display: 'inline-block',
+   684→                transformOrigin: 'left center',
+   685→                transform: pop ? 'scale(1.35)' : 'scale(1)',
+   686→                transition: `transform 170ms ${SPRING_EASE}`,
+   687→                fontWeight: 700,
+   688→                fontSize: 26,
+   689→                color: 'var(--stage-text)',
+   690→                fontVariantNumeric: 'tabular-nums',
+   691→              }}
+   692→            >
+   693→              {likes}
+   694→            </span>
+   695→            <span className="stage-readout">{liked ? 'лайков · сердце залито' : 'лайков · контур'}</span>
+   696→          </div>
+   697→        </div>
+   698→        <span className="stage-readout" style={{ position: 'absolute', right: 18, bottom: 34 }}>
+   699→          пульс {pulseDur} мс · искры {sparksOn ? 'вкл' : 'выкл'}
+   700→        </span>
+   701→      </DemoStage>
+   702→      <div className="demo-controls" role="group" aria-label="Параметры демо">
+   703→        <Param label="Длительность пульса" value={pulseDur} min={150} max={800} step={10} onChange={setPulseDur} format={(v) => `${Math.round(v)} мс`} />
+   704→        <StageChip on={sparksOn} onClick={() => setSparksOn((v) => !v)} title="Разлетаются ли искры при лайке">
+   705→          Разлёт искр
+   706→        </StageChip>
+   707→      </div>
+   708→    </div>
+   709→  );
+   710→};
+   711→
