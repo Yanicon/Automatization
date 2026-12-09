@@ -1,0 +1,170 @@
+/* ============================================================
+   Motion Lab — анимации превью тем (CSS keyframes)
+   ============================================================ */
+
+.tp {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tp-center {
+  display: flex;
+}
+
+/* --- Тема 1: мяч, меняющий свойства --- */
+.tp-ball { gap: 0; }
+
+.tp-dot {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #8a88ff;
+  left: 30%;
+  top: 50%;
+  margin-top: -13px;
+  animation: tpb 2.6s infinite;
+  animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
+}
+
+.tp-dot-2 {
+  background: #64d2ff;
+  animation-delay: 0.35s;
+  width: 20px;
+  height: 20px;
+  margin-top: -10px;
+}
+
+.tp-dot-3 {
+  background: #ffb340;
+  animation-delay: 0.7s;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+}
+
+@keyframes tpb {
+  0% { left: 28%; opacity: 0.25; transform: scale(0.7); }
+  50% { left: 62%; opacity: 1; transform: scale(1.15); }
+  100% { left: 28%; opacity: 0.25; transform: scale(0.7); }
+}
+
+/* --- Тема 3: кнопка с состояниями --- */
+.tp-btn {
+  display: inline-flex;
+  padding: 12px 26px;
+  border-radius: 980px;
+  background: #23a55a;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  animation: tpbtn 3s infinite;
+}
+
+@keyframes tpbtn {
+  0%, 8% { transform: scale(1); background: #2b6cb0; }
+  12% { transform: scale(0.92); background: #2b6cb0; }
+  16% { transform: scale(0.96); }
+  30%, 42% { transform: scale(1); background: #2b6cb0; }
+  46% { transform: scale(0.92); }
+  50%, 100% { transform: scale(1); background: #23a55a; }
+}
+
+/* --- Тема 4: морфинг иконки --- */
+.tp-line-1,
+.tp-line-2,
+.tp-line-3 {
+  transform-origin: 12px 12px;
+  animation: tpicon 4s infinite;
+}
+
+.tp-line-2 { animation-name: tpicon2; }
+.tp-line-3 { animation-name: tpicon3; }
+
+@keyframes tpicon {
+  0%, 40% { transform: translateY(0) rotate(0); }
+  50%, 90% { transform: translateY(5px) rotate(45deg); }
+  100% { transform: translateY(0) rotate(0); }
+}
+
+@keyframes tpicon2 {
+  0%, 40% { transform: scaleX(1); opacity: 1; }
+  45% { opacity: 0; }
+  50%, 90% { opacity: 0; transform: scaleX(0.2); }
+  95% { opacity: 1; }
+  100% { transform: scaleX(1); opacity: 1; }
+}
+
+@keyframes tpicon3 {
+  0%, 40% { transform: translateY(0) rotate(0); }
+  50%, 90% { transform: translateY(-5px) rotate(-45deg); }
+  100% { transform: translateY(0) rotate(0); }
+}
+
+/* --- Тема 5: stagger карточек --- */
+.tp-blocks { gap: 8px; align-items: center; }
+
+.tp-card {
+  width: 30px;
+  height: 44px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  opacity: 0;
+  animation: tpcard 2.8s infinite;
+  animation-timing-function: cubic-bezier(0, 0, 0.58, 1);
+}
+
+.tp-card:nth-child(1) { animation-delay: 0s; }
+.tp-card:nth-child(2) { animation-delay: 0.12s; }
+.tp-card:nth-child(3) { animation-delay: 0.24s; }
+.tp-card:nth-child(4) { animation-delay: 0.36s; }
+
+@keyframes tpcard {
+  0% { opacity: 0; transform: translateY(14px) scale(0.95); }
+  25% { opacity: 1; transform: translateY(0) scale(1); }
+  75% { opacity: 1; }
+  85% { opacity: 0; transform: none; }
+  100% { opacity: 0; }
+}
+
+/* --- Тема 6: переход экрана --- */
+.tp-screen {
+  width: 96px;
+  height: 120px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: hidden;
+  animation: tpscreen 3.2s infinite;
+}
+
+.tp-screen-hero {
+  width: 100%;
+  height: 44px;
+  border-radius: 8px;
+  background: rgba(138, 136, 255, 0.55);
+  flex-shrink: 0;
+}
+
+.tp-screen-line {
+  width: 70%;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.tp-screen-line-2 { width: 50%; }
+
+@keyframes tpscreen {
+  0%, 18% { transform: translateX(0); }
+  38%, 58% { transform: translateX(-22px) scale(0.94); opacity: 0.85; }
+  78%, 100% { transform: translateX(0) scale(1); opacity: 1; }
+}

@@ -1,0 +1,1154 @@
+     1→     1→/* ============================================================
+     2→     2→   Motion Lab — UI Kit: компоненты
+     3→     3→   ============================================================ */
+     4→     4→
+     5→     5→/* ---------- Кнопки ---------- */
+     6→     6→.btn {
+     7→     7→  display: inline-flex;
+     8→     8→  align-items: center;
+     9→     9→  justify-content: center;
+    10→    10→  gap: var(--sp-2);
+    11→    11→  border: none;
+    12→    12→  border-radius: var(--r-pill);
+    13→    13→  font-weight: 600;
+    14→    14→  font-size: var(--fs-body);
+    15→    15→  line-height: 1;
+    16→    16→  padding: 14px 24px;
+    17→    17→  transition: transform var(--t-fast) var(--ease-standard),
+    18→    18→    box-shadow var(--t-fast) var(--ease-standard),
+    19→    19→    background-color var(--t-fast) var(--ease-standard),
+    20→    20→    color var(--t-fast) var(--ease-standard),
+    21→    21→    opacity var(--t-fast) var(--ease-standard);
+    22→    22→  white-space: nowrap;
+    23→    23→  text-decoration: none;
+    24→    24→  user-select: none;
+    25→    25→}
+    26→    26→
+    27→    27→.btn:hover { text-decoration: none; }
+    28→    28→.btn:active { transform: scale(0.97); }
+    29→    29→
+    30→    30→.btn:disabled,
+    31→    31→.btn[aria-disabled='true'] {
+    32→    32→  opacity: 0.45;
+    33→    33→  cursor: not-allowed;
+    34→    34→  transform: none;
+    35→    35→  box-shadow: none;
+    36→    36→}
+    37→    37→
+    38→    38→.btn-primary {
+    39→    39→  background: var(--accent);
+    40→    40→  color: #fff;
+    41→    41→  box-shadow: var(--shadow-accent);
+    42→    42→}
+    43→    43→.btn-primary:hover { background: var(--accent-strong); }
+    44→    44→
+    45→    45→.btn-secondary {
+    46→    46→  background: var(--surface-3);
+    47→    47→  color: var(--text);
+    48→    48→}
+    49→    49→.btn-secondary:hover { background: #e9e9ef; }
+    50→    50→
+    51→    51→.btn-ghost {
+    52→    52→  background: transparent;
+    53→    53→  color: var(--accent);
+    54→    54→  padding: 10px 16px;
+    55→    55→}
+    56→    56→.btn-ghost:hover { background: var(--accent-soft); }
+    57→    57→
+    58→    58→.btn-danger {
+    59→    59→  background: var(--error-soft);
+    60→    60→  color: var(--error);
+    61→    61→}
+    62→    62→.btn-danger:hover { background: rgba(229, 72, 77, 0.18); }
+    63→    63→
+    64→    64→.btn-lg { padding: 17px 30px; font-size: 1.06rem; }
+    65→    65→.btn-sm { padding: 9px 16px; font-size: var(--fs-small); }
+    66→    66→
+    67→    67→.btn .btn-spinner {
+    68→    68→  width: 16px;
+    69→    69→  height: 16px;
+    70→    70→  border-radius: 50%;
+    71→    71→  border: 2px solid rgba(255, 255, 255, 0.35);
+    72→    72→  border-top-color: #fff;
+    73→    73→  animation: spin 0.8s linear infinite;
+    74→    74→}
+    75→    75→
+    76→    76→@keyframes spin {
+    77→    77→  to { transform: rotate(360deg); }
+    78→    78→}
+    79→    79→
+    80→    80→/* ---------- Поля ввода ---------- */
+    81→    81→.field {
+    82→    82→  display: flex;
+    83→    83→  flex-direction: column;
+    84→    84→  gap: 6px;
+    85→    85→}
+    86→    86→
+    87→    87→.field-label {
+    88→    88→  font-size: var(--fs-small);
+    89→    89→  font-weight: 600;
+    90→    90→  color: var(--text);
+    91→    91→}
+    92→    92→
+    93→    93→.field-input {
+    94→    94→  width: 100%;
+    95→    95→  border: 1px solid var(--border-strong);
+    96→    96→  border-radius: var(--r-sm);
+    97→    97→  background: var(--surface);
+    98→    98→  padding: 13px 16px;
+    99→    99→  font-size: var(--fs-body);
+   100→   100→  color: var(--text);
+   101→   101→  transition: border-color var(--t-fast), box-shadow var(--t-fast);
+   102→   102→}
+   103→   103→
+   104→   104→.field-input::placeholder { color: var(--text-tertiary); }
+   105→   105→
+   106→   106→.field-input:focus {
+   107→   107→  outline: none;
+   108→   108→  border-color: var(--accent);
+   109→   109→  box-shadow: 0 0 0 4px rgba(94, 92, 230, 0.15);
+   110→   110→}
+   111→   111→
+   112→   112→.field-input:disabled {
+   113→   113→  background: var(--surface-3);
+   114→   114→  cursor: not-allowed;
+   115→   115→}
+   116→   116→
+   117→   117→.field-error .field-input {
+   118→   118→  border-color: var(--error);
+   119→   119→}
+   120→   120→.field-error .field-input:focus {
+   121→   121→  box-shadow: 0 0 0 4px rgba(229, 72, 77, 0.14);
+   122→   122→}
+   123→   123→
+   124→   124→.field-message {
+   125→   125→  font-size: var(--fs-micro);
+   126→   126→  line-height: 1.4;
+   127→   127→  display: flex;
+   128→   128→  align-items: center;
+   129→   129→  gap: 5px;
+   130→   130→  min-height: 15px;
+   131→   131→}
+   132→   132→
+   133→   133→.field-message.is-error { color: var(--error); }
+   134→   134→.field-message.is-hint { color: var(--text-tertiary); }
+   135→   135→.field-message.is-success { color: var(--success); }
+   136→   136→
+   137→   137→/* ---------- Карточки ---------- */
+   138→   138→.card {
+   139→   139→  background: var(--surface);
+   140→   140→  border: 1px solid var(--border);
+   141→   141→  border-radius: var(--r-lg);
+   142→   142→  box-shadow: var(--shadow-sm);
+   143→   143→  transition: transform var(--t-base) var(--ease-standard),
+   144→   144→    box-shadow var(--t-base) var(--ease-standard);
+   145→   145→}
+   146→   146→
+   147→   147→.card-hover:hover {
+   148→   148→  transform: translateY(-3px);
+   149→   149→  box-shadow: var(--shadow-md);
+   150→   150→}
+   151→   151→
+   152→   152→.card-pad { padding: var(--sp-5); }
+   153→   153→.card-pad-lg { padding: var(--sp-6); }
+   154→   154→
+   155→   155→/* ---------- Бейджи ---------- */
+   156→   156→.badge {
+   157→   157→  display: inline-flex;
+   158→   158→  align-items: center;
+   159→   159→  gap: 6px;
+   160→   160→  border-radius: var(--r-pill);
+   161→   161→  font-size: var(--fs-micro);
+   162→   162→  font-weight: 600;
+   163→   163→  padding: 5px 12px;
+   164→   164→  letter-spacing: 0.01em;
+   165→   165→  white-space: nowrap;
+   166→   166→}
+   167→   167→
+   168→   168→.badge-neutral { background: var(--surface-3); color: var(--text-secondary); }
+   169→   169→.badge-accent { background: var(--accent-soft); color: var(--accent-strong); }
+   170→   170→.badge-success { background: var(--success-soft); color: var(--success); }
+   171→   171→.badge-warning { background: var(--warning-soft); color: var(--warning); }
+   172→   172→.badge-error { background: var(--error-soft); color: var(--error); }
+   173→   173→.badge-outline { background: transparent; border: 1px solid var(--border-strong); color: var(--text-secondary); }
+   174→   174→
+   175→   175→/* ---------- Прогресс ---------- */
+   176→   176→.progress-track {
+   177→   177→  width: 100%;
+   178→   178→  height: 8px;
+   179→   179→  border-radius: var(--r-pill);
+   180→   180→  background: var(--surface-3);
+   181→   181→  overflow: hidden;
+   182→   182→}
+   183→   183→
+   184→   184→.progress-fill {
+   185→   185→  height: 100%;
+   186→   186→  border-radius: var(--r-pill);
+   187→   187→  background: var(--accent-grad);
+   188→   188→  transition: width var(--t-slow) var(--ease-standard);
+   189→   189→}
+   190→   190→
+   191→   191→.progress-ring {
+   192→   192→  transform: rotate(-90deg);
+   193→   193→}
+   194→   194→
+   195→   195→.progress-ring circle {
+   196→   196→  fill: none;
+   197→   197→  stroke-linecap: round;
+   198→   198→}
+   199→   199→
+   200→   200→/* ---------- Tabs ---------- */
+   201→   201→.tabs {
+   202→   202→  display: inline-flex;
+   203→   203→  background: var(--surface-3);
+   204→   204→  border-radius: var(--r-pill);
+   205→   205→  padding: 4px;
+   206→   206→  gap: 2px;
+   207→   207→  flex-wrap: wrap;
+   208→   208→}
+   209→   209→
+   210→   210→.tab {
+   211→   211→  border: none;
+   212→   212→  background: transparent;
+   213→   213→  border-radius: var(--r-pill);
+   214→   214→  padding: 9px 18px;
+   215→   215→  font-size: var(--fs-small);
+   216→   216→  font-weight: 600;
+   217→   217→  color: var(--text-secondary);
+   218→   218→  transition: background var(--t-fast), color var(--t-fast), box-shadow var(--t-fast);
+   219→   219→}
+   220→   220→
+   221→   221→.tab:hover { color: var(--text); }
+   222→   222→
+   223→   223→.tab.is-active {
+   224→   224→  background: var(--surface);
+   225→   225→  color: var(--text);
+   226→   226→  box-shadow: var(--shadow-sm);
+   227→   227→}
+   228→   228→
+   229→   229→/* ---------- Переключатель ---------- */
+   230→   230→.switch {
+   231→   231→  position: relative;
+   232→   232→  width: 46px;
+   233→   233→  height: 28px;
+   234→   234→  border-radius: var(--r-pill);
+   235→   235→  border: none;
+   236→   236→  background: var(--surface-3);
+   237→   237→  transition: background var(--t-base) var(--ease-standard);
+   238→   238→  flex-shrink: 0;
+   239→   239→  padding: 0;
+   240→   240→}
+   241→   241→
+   242→   242→.switch::after {
+   243→   243→  content: '';
+   244→   244→  position: absolute;
+   245→   245→  top: 3px;
+   246→   246→  left: 3px;
+   247→   247→  width: 22px;
+   248→   248→  height: 22px;
+   249→   249→  border-radius: 50%;
+   250→   250→  background: #fff;
+   251→   251→  box-shadow: var(--shadow-sm);
+   252→   252→  transition: transform var(--t-base) var(--ease-gentle);
+   253→   253→}
+   254→   254→
+   255→   255→.switch.is-on { background: var(--success); }
+   256→   256→.switch.is-on::after { transform: translateX(18px); }
+   257→   257→
+   258→   258→/* ---------- Слайдер ---------- */
+   259→   259→.range {
+   260→   260→  -webkit-appearance: none;
+   261→   261→  appearance: none;
+   262→   262→  width: 100%;
+   263→   263→  height: 6px;
+   264→   264→  border-radius: var(--r-pill);
+   265→   265→  background: var(--surface-3);
+   266→   266→  outline-offset: 6px;
+   267→   267→  cursor: pointer;
+   268→   268→  position: relative;
+   269→   269→}
+   270→   270→
+   271→   271→.range::-webkit-slider-thumb {
+   272→   272→  -webkit-appearance: none;
+   273→   273→  appearance: none;
+   274→   274→  width: 20px;
+   275→   275→  height: 20px;
+   276→   276→  border-radius: 50%;
+   277→   277→  background: #fff;
+   278→   278→  border: 1px solid var(--border-strong);
+   279→   279→  box-shadow: var(--shadow-sm);
+   280→   280→  transition: transform var(--t-fast) var(--ease-standard);
+   281→   281→}
+   282→   282→
+   283→   283→.range::-webkit-slider-thumb:hover { transform: scale(1.12); }
+   284→   284→.range::-webkit-slider-thumb:active { transform: scale(1.02); }
+   285→   285→
+   286→   286→.range::-moz-range-thumb {
+   287→   287→  width: 20px;
+   288→   288→  height: 20px;
+   289→   289→  border-radius: 50%;
+   290→   290→  background: #fff;
+   291→   291→  border: 1px solid var(--border-strong);
+   292→   292→  box-shadow: var(--shadow-sm);
+   293→   293→}
+   294→   294→
+   295→   295→/* ---------- Select ---------- */
+   296→   296→.select {
+   297→   297→  appearance: none;
+   298→   298→  -webkit-appearance: none;
+   299→   299→  border: 1px solid var(--border-strong);
+   300→   300→  border-radius: var(--r-sm);
+   301→   301→  background: var(--surface);
+   302→   302→  padding: 11px 38px 11px 14px;
+   303→   303→  font-size: var(--fs-small);
+   304→   304→  font-weight: 500;
+   305→   305→  color: var(--text);
+   306→   306→  cursor: pointer;
+   307→   307→  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' stroke='%23555' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+   308→   308→  background-repeat: no-repeat;
+   309→   309→  background-position: right 14px center;
+   310→   310→}
+   311→   311→
+   312→   312→.select:focus {
+   313→   313→  outline: none;
+   314→   314→  border-color: var(--accent);
+   315→   315→  box-shadow: 0 0 0 4px rgba(94, 92, 230, 0.15);
+   316→   316→}
+   317→   317→
+   318→   318→/* ---------- Модальное окно ---------- */
+   319→   319→.modal-overlay {
+   320→   320→  position: fixed;
+   321→   321→  inset: 0;
+   322→   322→  z-index: 90;
+   323→   323→  background: rgba(16, 16, 20, 0.42);
+   324→   324→  backdrop-filter: blur(10px);
+   325→   325→  -webkit-backdrop-filter: blur(10px);
+   326→   326→  display: flex;
+   327→   327→  align-items: center;
+   328→   328→  justify-content: center;
+   329→   329→  padding: var(--sp-4);
+   330→   330→  animation: overlayIn var(--t-base) var(--ease-standard);
+   331→   331→}
+   332→   332→
+   333→   333→.modal-panel {
+   334→   334→  background: var(--surface);
+   335→   335→  border-radius: var(--r-xl);
+   336→   336→  box-shadow: var(--shadow-lg);
+   337→   337→  width: min(480px, 100%);
+   338→   338→  max-height: calc(100vh - 48px);
+   339→   339→  overflow: auto;
+   340→   340→  padding: var(--sp-6);
+   341→   341→  animation: panelIn var(--t-base) var(--ease-spring);
+   342→   342→}
+   343→   343→
+   344→   344→.modal-panel.modal-closing {
+   345→   345→  animation: panelOut var(--t-base) var(--ease-standard) forwards;
+   346→   346→}
+   347→   347→.modal-overlay.modal-closing {
+   348→   348→  animation: overlayOut var(--t-base) var(--ease-standard) forwards;
+   349→   349→}
+   350→   350→
+   351→   351→@keyframes overlayIn { from { opacity: 0; } }
+   352→   352→@keyframes overlayOut { to { opacity: 0; } }
+   353→   353→@keyframes panelIn {
+   354→   354→  from { opacity: 0; transform: translateY(24px) scale(0.96); }
+   355→   355→}
+   356→   356→@keyframes panelOut {
+   357→   357→  to { opacity: 0; transform: translateY(16px) scale(0.97); }
+   358→   358→}
+   359→   359→
+   360→   360→/* ---------- Toast ---------- */
+   361→   361→.toast-viewport {
+   362→   362→  position: fixed;
+   363→   363→  top: calc(var(--nav-h) + 12px);
+   364→   364→  right: 16px;
+   365→   365→  z-index: 120;
+   366→   366→  display: flex;
+   367→   367→  flex-direction: column;
+   368→   368→  gap: 10px;
+   369→   369→  max-width: min(360px, calc(100vw - 32px));
+   370→   370→}
+   371→   371→
+   372→   372→.toast {
+   373→   373→  display: flex;
+   374→   374→  align-items: flex-start;
+   375→   375→  gap: 10px;
+   376→   376→  background: var(--text);
+   377→   377→  color: #fff;
+   378→   378→  border-radius: var(--r-md);
+   379→   379→  padding: 13px 16px;
+   380→   380→  font-size: var(--fs-small);
+   381→   381→  box-shadow: var(--shadow-lg);
+   382→   382→  animation: toastIn var(--t-base) var(--ease-spring);
+   383→   383→}
+   384→   384→
+   385→   385→.toast.is-leaving { animation: toastOut var(--t-base) var(--ease-standard) forwards; }
+   386→   386→
+   387→   387→.toast-dot {
+   388→   388→  width: 8px;
+   389→   389→  height: 8px;
+   390→   390→  border-radius: 50%;
+   391→   391→  margin-top: 6px;
+   392→   392→  flex-shrink: 0;
+   393→   393→}
+   394→   394→
+   395→   395→@keyframes toastIn {
+   396→   396→  from { opacity: 0; transform: translateY(-12px) scale(0.97); }
+   397→   397→}
+   398→   398→@keyframes toastOut {
+   399→   399→  to { opacity: 0; transform: translateY(-8px) scale(0.97); }
+   400→   400→}
+   401→   401→
+   402→   402→/* ---------- Скелетон / загрузка ---------- */
+   403→   403→.skeleton {
+   404→   404→  border-radius: var(--r-md);
+   405→   405→  background: linear-gradient(100deg, var(--surface-3) 40%, #ececf2 50%, var(--surface-3) 60%);
+   406→   406→  background-size: 200% 100%;
+   407→   407→  animation: shimmer 1.4s linear infinite;
+   408→   408→  color: transparent;
+   409→   409→}
+   410→   410→
+   411→   411→@keyframes shimmer {
+   412→   412→  to { background-position-x: -200%; }
+   413→   413→}
+   414→   414→
+   415→   415→/* ---------- Навигация ---------- */
+   416→   416→.nav {
+   417→   417→  position: sticky;
+   418→   418→  top: 0;
+   419→   419→  z-index: 80;
+   420→   420→  height: var(--nav-h);
+   421→   421→  background: rgba(245, 245, 247, 0.78);
+   422→   422→  backdrop-filter: saturate(180%) blur(20px);
+   423→   423→  -webkit-backdrop-filter: saturate(180%) blur(20px);
+   424→   424→  border-bottom: 1px solid var(--border);
+   425→   425→}
+   426→   426→
+   427→   427→.nav-inner {
+   428→   428→  height: 100%;
+   429→   429→  display: flex;
+   430→   430→  align-items: center;
+   431→   431→  justify-content: space-between;
+   432→   432→  gap: var(--sp-4);
+   433→   433→}
+   434→   434→
+   435→   435→.nav-logo {
+   436→   436→  display: flex;
+   437→   437→  align-items: center;
+   438→   438→  gap: 10px;
+   439→   439→  font-weight: 700;
+   440→   440→  font-size: 1.05rem;
+   441→   441→  letter-spacing: -0.01em;
+   442→   442→  color: var(--text);
+   443→   443→}
+   444→   444→
+   445→   445→.nav-logo:hover { text-decoration: none; }
+   446→   446→
+   447→   447→.nav-links {
+   448→   448→  display: flex;
+   449→   449→  align-items: center;
+   450→   450→  gap: 2px;
+   451→   451→}
+   452→   452→
+   453→   453→.nav-link {
+   454→   454→  position: relative;
+   455→   455→  padding: 8px 14px;
+   456→   456→  border-radius: var(--r-pill);
+   457→   457→  font-size: var(--fs-small);
+   458→   458→  font-weight: 500;
+   459→   459→  color: var(--text-secondary);
+   460→   460→  transition: color var(--t-fast), background var(--t-fast);
+   461→   461→}
+   462→   462→
+   463→   463→.nav-link:hover {
+   464→   464→  color: var(--text);
+   465→   465→  background: rgba(0, 0, 0, 0.05);
+   466→   466→  text-decoration: none;
+   467→   467→}
+   468→   468→
+   469→   469→.nav-link.is-active { color: var(--accent-strong); }
+   470→   470→
+   471→   471→.nav-user {
+   472→   472→  display: flex;
+   473→   473→  align-items: center;
+   474→   474→  gap: 10px;
+   475→   475→}
+   476→   476→
+   477→   477→.avatar {
+   478→   478→  width: 34px;
+   479→   479→  height: 34px;
+   480→   480→  border-radius: 50%;
+   481→   481→  background: var(--accent-grad);
+   482→   482→  color: #fff;
+   483→   483→  display: flex;
+   484→   484→  align-items: center;
+   485→   485→  justify-content: center;
+   486→   486→  font-size: 0.8rem;
+   487→   487→  font-weight: 700;
+   488→   488→  flex-shrink: 0;
+   489→   489→}
+   490→   490→
+   491→   491→.nav-burger {
+   492→   492→  display: none;
+   493→   493→  border: none;
+   494→   494→  background: transparent;
+   495→   495→  width: 40px;
+   496→   496→  height: 40px;
+   497→   497→  border-radius: var(--r-sm);
+   498→   498→  align-items: center;
+   499→   499→  justify-content: center;
+   500→   500→}
+   501→   501→
+   502→   502→.nav-burger span {
+   503→   503→  display: block;
+   504→   504→  width: 20px;
+   505→   505→  height: 2px;
+   506→   506→  border-radius: 2px;
+   507→   507→  background: var(--text);
+   508→   508→  transition: transform var(--t-base) var(--ease-spring), opacity var(--t-fast);
+   509→   509→  margin: 2px auto;
+   510→   510→}
+   511→   511→
+   512→   512→.nav-mobile {
+   513→   513→  display: none;
+   514→   514→  position: absolute;
+   515→   515→  top: var(--nav-h);
+   516→   516→  left: 0;
+   517→   517→  right: 0;
+   518→   518→  background: rgba(245, 245, 247, 0.96);
+   519→   519→  backdrop-filter: blur(20px);
+   520→   520→  -webkit-backdrop-filter: blur(20px);
+   521→   521→  border-bottom: 1px solid var(--border);
+   522→   522→  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+   523→   523→  flex-direction: column;
+   524→   524→  gap: 4px;
+   525→   525→  animation: mobileIn var(--t-base) var(--ease-gentle);
+   526→   526→}
+   527→   527→
+   528→   528→@keyframes mobileIn {
+   529→   529→  from { opacity: 0; transform: translateY(-8px); }
+   530→   530→}
+   531→   531→
+   532→   532→@media (max-width: 860px) {
+   533→   533→  .nav-links, .nav-user .nav-username { display: none; }
+   534→   534→  .nav-burger { display: flex; flex-direction: column; }
+   535→   535→  .nav-mobile { display: flex; }
+   536→   536→}
+   537→   537→
+   538→   538→/* ---------- Hero ---------- */
+   539→   539→.hero {
+   540→   540→  text-align: center;
+   541→   541→  padding: var(--sp-8) 0 var(--sp-7);
+   542→   542→}
+   543→   543→
+   544→   544→.hero-kicker {
+   545→   545→  display: inline-flex;
+   546→   546→  align-items: center;
+   547→   547→  gap: 8px;
+   548→   548→  font-size: var(--fs-small);
+   549→   549→  font-weight: 600;
+   550→   550→  color: var(--accent-strong);
+   551→   551→  background: var(--accent-soft);
+   552→   552→  border-radius: var(--r-pill);
+   553→   553→  padding: 7px 14px;
+   554→   554→  margin-bottom: var(--sp-4);
+   555→   555→}
+   556→   556→
+   557→   557→.hero h1 {
+   558→   558→  font-size: var(--fs-display);
+   559→   559→  font-weight: 800;
+   560→   560→  letter-spacing: -0.03em;
+   561→   561→  margin-bottom: var(--sp-4);
+   562→   562→}
+   563→   563→
+   564→   564→.hero-sub {
+   565→   565→  font-size: clamp(1.05rem, 2vw, 1.3rem);
+   566→   566→  color: var(--text-secondary);
+   567→   567→  max-width: 640px;
+   568→   568→  margin: 0 auto var(--sp-6);
+   569→   569→}
+   570→   570→
+   571→   571→/* ---------- Секции ---------- */
+   572→   572→.section {
+   573→   573→  padding: var(--sp-7) 0;
+   574→   574→}
+   575→   575→
+   576→   576→.section-title {
+   577→   577→  font-size: var(--fs-h2);
+   578→   578→  margin-bottom: var(--sp-2);
+   579→   579→}
+   580→   580→
+   581→   581→.section-sub {
+   582→   582→  color: var(--text-secondary);
+   583→   583→  max-width: 620px;
+   584→   584→  margin-bottom: var(--sp-5);
+   585→   585→}
+   586→   586→
+   587→   587→/* ---------- Сетка тем ---------- */
+   588→   588→.topics-grid {
+   589→   589→  display: grid;
+   590→   590→  grid-template-columns: repeat(3, 1fr);
+   591→   591→  gap: var(--sp-5);
+   592→   592→}
+   593→   593→
+   594→   594→@media (max-width: 960px) {
+   595→   595→  .topics-grid { grid-template-columns: repeat(2, 1fr); }
+   596→   596→}
+   597→   597→@media (max-width: 620px) {
+   598→   598→  .topics-grid { grid-template-columns: 1fr; }
+   599→   599→}
+   600→   600→
+   601→   601→/* ---------- Урок в списке ---------- */
+   602→   602→.lesson-row {
+   603→   603→  display: flex;
+   604→   604→  align-items: center;
+   605→   605→  gap: var(--sp-4);
+   606→   606→  padding: var(--sp-4) var(--sp-5);
+   607→   607→  border-radius: var(--r-md);
+   608→   608→  transition: background var(--t-fast);
+   609→   609→}
+   610→   610→
+   611→   611→.lesson-row:hover { background: var(--surface-2); }
+   612→   612→
+   613→   613→.lesson-num {
+   614→   614→  width: 40px;
+   615→   615→  height: 40px;
+   616→   616→  border-radius: 50%;
+   617→   617→  display: flex;
+   618→   618→  align-items: center;
+   619→   619→  justify-content: center;
+   620→   620→  font-weight: 700;
+   621→   621→  font-size: var(--fs-small);
+   622→   622→  background: var(--surface-3);
+   623→   623→  color: var(--text-secondary);
+   624→   624→  flex-shrink: 0;
+   625→   625→  transition: transform var(--t-base) var(--ease-spring), background var(--t-fast), color var(--t-fast);
+   626→   626→}
+   627→   627→
+   628→   628→.lesson-row:hover .lesson-num { transform: scale(1.08); }
+   629→   629→
+   630→   630→.lesson-num.is-done { background: var(--success-soft); color: var(--success); }
+   631→   631→.lesson-num.is-current { background: var(--accent); color: #fff; }
+   632→   632→
+   633→   633→/* ---------- Демо-сцена ---------- */
+   634→   634→.demo-card {
+   635→   635→  background: var(--surface);
+   636→   636→  border: 1px solid var(--border);
+   637→   637→  border-radius: var(--r-xl);
+   638→   638→  overflow: hidden;
+   639→   639→  box-shadow: var(--shadow-md);
+   640→   640→}
+   641→   641→
+   642→   642→.demo-stage {
+   643→   643→  position: relative;
+   644→   644→  background: var(--stage-bg);
+   645→   645→  background-image: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(94, 92, 230, 0.16), transparent),
+   646→   646→    radial-gradient(var(--stage-grid) 1px, transparent 1px);
+   647→   647→  background-size: auto, 22px 22px;
+   648→   648→  min-height: 300px;
+   649→   649→  display: flex;
+   650→   650→  align-items: center;
+   651→   651→  justify-content: center;
+   652→   652→  overflow: hidden;
+   653→   653→  color: var(--stage-text);
+   654→   654→}
+   655→   655→
+   656→   656→.demo-stage.is-tall { min-height: 380px; }
+   657→   657→.demo-stage.is-short { min-height: 240px; }
+   658→   658→
+   659→   659→.demo-controls {
+   660→   660→  display: flex;
+   661→   661→  flex-wrap: wrap;
+   662→   662→  align-items: center;
+   663→   663→  gap: var(--sp-3) var(--sp-4);
+   664→   664→  padding: var(--sp-4) var(--sp-5);
+   665→   665→  background: var(--surface-2);
+   666→   666→  border-top: 1px solid var(--border);
+   667→   667→}
+   668→   668→
+   669→   669→.demo-note {
+   670→   670→  width: 100%;
+   671→   671→  font-size: var(--fs-micro);
+   672→   672→  color: var(--text-tertiary);
+   673→   673→}
+   674→   674→
+   675→   675→/* Кнопки воспроизведения */
+   676→   676→.play-btn {
+   677→   677→  width: 44px;
+   678→   678→  height: 44px;
+   679→   679→  border-radius: 50%;
+   680→   680→  border: none;
+   681→   681→  background: var(--text);
+   682→   682→  color: #fff;
+   683→   683→  display: flex;
+   684→   684→  align-items: center;
+   685→   685→  justify-content: center;
+   686→   686→  flex-shrink: 0;
+   687→   687→  transition: transform var(--t-fast) var(--ease-spring), background var(--t-fast);
+   688→   688→}
+   689→   689→
+   690→   690→.play-btn:hover { transform: scale(1.06); }
+   691→   691→.play-btn:active { transform: scale(0.98); }
+   692→   692→
+   693→   693→/* Скраббер таймлайна */
+   694→   694→.scrub {
+   695→   695→  flex: 1 1 160px;
+   696→   696→  min-width: 120px;
+   697→   697→  height: 6px;
+   698→   698→  -webkit-appearance: none;
+   699→   699→  appearance: none;
+   700→   700→  border-radius: var(--r-pill);
+   701→   701→  cursor: pointer;
+   702→   702→}
+   703→   703→
+   704→   704→.scrub::-webkit-slider-thumb {
+   705→   705→  -webkit-appearance: none;
+   706→   706→  appearance: none;
+   707→   707→  width: 16px;
+   708→   708→  height: 16px;
+   709→   709→  border-radius: 50%;
+   710→   710→  background: var(--text);
+   711→   711→  border: 2px solid #fff;
+   712→   712→  box-shadow: var(--shadow-sm);
+   713→   713→}
+   714→   714→
+   715→   715→.scrub::-moz-range-thumb {
+   716→   716→  width: 16px;
+   717→   717→  height: 16px;
+   718→   718→  border-radius: 50%;
+   719→   719→  background: var(--text);
+   720→   720→  border: 2px solid #fff;
+   721→   721→  box-shadow: var(--shadow-sm);
+   722→   722→}
+   723→   723→
+   724→   724→/* Параметрический контрол внутри сцены */
+   725→   725→.param {
+   726→   726→  display: flex;
+   727→   727→  flex-direction: column;
+   728→   728→  gap: 5px;
+   729→   729→  min-width: 150px;
+   730→   730→  flex: 1 1 150px;
+   731→   731→}
+   732→   732→
+   733→   733→.param-head {
+   734→   734→  display: flex;
+   735→   735→  justify-content: space-between;
+   736→   736→  align-items: baseline;
+   737→   737→  gap: 8px;
+   738→   738→  font-size: var(--fs-micro);
+   739→   739→  color: var(--text-tertiary);
+   740→   740→}
+   741→   741→
+   742→   742→.param-head b {
+   743→   743→  font-size: var(--fs-micro);
+   744→   744→  color: var(--text);
+   745→   745→  font-variant-numeric: tabular-nums;
+   746→   746→  font-weight: 600;
+   747→   747→}
+   748→   748→
+   749→   749→/* Сегментированный контрол на сцене */
+   750→   750→.seg {
+   751→   751→  display: inline-flex;
+   752→   752→  background: var(--stage-surface);
+   753→   753→  border: 1px solid var(--stage-border);
+   754→   754→  border-radius: var(--r-pill);
+   755→   755→  padding: 3px;
+   756→   756→  gap: 2px;
+   757→   757→}
+   758→   758→
+   759→   759→.seg button {
+   760→   760→  border: none;
+   761→   761→  background: transparent;
+   762→   762→  color: var(--stage-muted);
+   763→   763→  font-size: var(--fs-micro);
+   764→   764→  font-weight: 600;
+   765→   765→  padding: 7px 13px;
+   766→   766→  border-radius: var(--r-pill);
+   767→   767→  transition: background var(--t-fast), color var(--t-fast);
+   768→   768→  white-space: nowrap;
+   769→   769→}
+   770→   770→
+   771→   771→.seg button:hover { color: var(--stage-text); }
+   772→   772→
+   773→   773→.seg button.is-active {
+   774→   774→  background: rgba(255, 255, 255, 0.14);
+   775→   775→  color: var(--stage-text);
+   776→   776→}
+   777→   777→
+   778→   778→/* Чип на сцене */
+   779→   779→.stage-chip {
+   780→   780→  display: inline-flex;
+   781→   781→  align-items: center;
+   782→   782→  gap: 6px;
+   783→   783→  font-size: var(--fs-micro);
+   784→   784→  font-weight: 600;
+   785→   785→  padding: 6px 12px;
+   786→   786→  border-radius: var(--r-pill);
+   787→   787→  border: 1px solid var(--stage-border);
+   788→   788→  background: var(--stage-surface);
+   789→   789→  color: var(--stage-muted);
+   790→   790→  transition: background var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+   791→   791→}
+   792→   792→
+   793→   793→.stage-chip.is-on {
+   794→   794→  background: rgba(138, 136, 255, 0.2);
+   795→   795→  border-color: rgba(138, 136, 255, 0.5);
+   796→   796→  color: #c9c8ff;
+   797→   797→}
+   798→   798→
+   799→   799→.stage-caption {
+   800→   800→  position: absolute;
+   801→   801→  top: 14px;
+   802→   802→  left: 18px;
+   803→   803→  font-size: var(--fs-micro);
+   804→   804→  font-weight: 600;
+   805→   805→  color: var(--stage-muted);
+   806→   806→  letter-spacing: 0.04em;
+   807→   807→  text-transform: uppercase;
+   808→   808→}
+   809→   809→
+   810→   810→.stage-hint {
+   811→   811→  position: absolute;
+   812→   812→  bottom: 14px;
+   813→   813→  left: 0;
+   814→   814→  right: 0;
+   815→   815→  text-align: center;
+   816→   816→  font-size: var(--fs-micro);
+   817→   817→  color: var(--stage-muted);
+   818→   818→}
+   819→   819→
+   820→   820→/* ---------- Спецификация ---------- */
+   821→   821→.spec-grid {
+   822→   822→  display: grid;
+   823→   823→  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+   824→   824→  gap: var(--sp-3);
+   825→   825→}
+   826→   826→
+   827→   827→.spec-item {
+   828→   828→  background: var(--surface-2);
+   829→   829→  border: 1px solid var(--border);
+   830→   830→  border-radius: var(--r-md);
+   831→   831→  padding: 12px 14px;
+   832→   832→}
+   833→   833→
+   834→   834→.spec-item dt {
+   835→   835→  font-size: var(--fs-micro);
+   836→   836→  color: var(--text-tertiary);
+   837→   837→  margin-bottom: 3px;
+   838→   838→}
+   839→   839→
+   840→   840→.spec-item dd {
+   841→   841→  margin: 0;
+   842→   842→  font-weight: 700;
+   843→   843→  font-size: var(--fs-small);
+   844→   844→  font-variant-numeric: tabular-nums;
+   845→   845→}
+   846→   846→
+   847→   847→/* ---------- Задание ---------- */
+   848→   848→.task-panel {
+   849→   849→  border: 1px solid rgba(94, 92, 230, 0.25);
+   850→   850→  background: linear-gradient(180deg, rgba(94, 92, 230, 0.05), transparent 60%), var(--surface);
+   851→   851→  border-radius: var(--r-xl);
+   852→   852→  overflow: hidden;
+   853→   853→}
+   854→   854→
+   855→   855→.task-head {
+   856→   856→  display: flex;
+   857→   857→  align-items: center;
+   858→   858→  justify-content: space-between;
+   859→   859→  gap: var(--sp-3);
+   860→   860→  padding: var(--sp-5) var(--sp-6) 0;
+   861→   861→  flex-wrap: wrap;
+   862→   862→}
+   863→   863→
+   864→   864→.task-body {
+   865→   865→  padding: var(--sp-4) var(--sp-6) var(--sp-6);
+   866→   866→  display: flex;
+   867→   867→  flex-direction: column;
+   868→   868→  gap: var(--sp-4);
+   869→   869→}
+   870→   870→
+   871→   871→.check-item {
+   872→   872→  display: flex;
+   873→   873→  align-items: flex-start;
+   874→   874→  gap: 10px;
+   875→   875→  padding: 10px 14px;
+   876→   876→  border-radius: var(--r-sm);
+   877→   877→  cursor: pointer;
+   878→   878→  transition: background var(--t-fast);
+   879→   879→  font-size: var(--fs-small);
+   880→   880→}
+   881→   881→
+   882→   882→.check-item:hover { background: var(--surface-3); }
+   883→   883→
+   884→   884→.check-item input {
+   885→   885→  width: 18px;
+   886→   886→  height: 18px;
+   887→   887→  margin-top: 2px;
+   888→   888→  accent-color: var(--accent);
+   889→   889→  flex-shrink: 0;
+   890→   890→}
+   891→   891→
+   892→   892→/* ---------- Раскрытие (hint/solution) ---------- */
+   893→   893→.reveal {
+   894→   894→  overflow: hidden;
+   895→   895→  transition: grid-template-rows var(--t-slow) var(--ease-gentle);
+   896→   896→  display: grid;
+   897→   897→  grid-template-rows: 0fr;
+   898→   898→}
+   899→   899→
+   900→   900→.reveal.is-open { grid-template-rows: 1fr; }
+   901→   901→
+   902→   902→.reveal > div { overflow: hidden; }
+   903→   903→
+   904→   904→/* ---------- Комментарий сравнения ---------- */
+   905→   905→.compare-grid {
+   906→   906→  display: grid;
+   907→   907→  grid-template-columns: 1fr 1fr;
+   908→   908→  gap: var(--sp-4);
+   909→   909→}
+   910→   910→
+   911→   911→@media (max-width: 700px) {
+   912→   912→  .compare-grid { grid-template-columns: 1fr; }
+   913→   913→}
+   914→   914→
+   915→   915→.compare-card {
+   916→   916→  border-radius: var(--r-md);
+   917→   917→  padding: var(--sp-4);
+   918→   918→  border: 1px solid var(--border);
+   919→   919→}
+   920→   920→
+   921→   921→.compare-card.is-good { background: var(--success-soft); border-color: rgba(35, 165, 90, 0.3); }
+   922→   922→.compare-card.is-bad { background: var(--error-soft); border-color: rgba(229, 72, 77, 0.3); }
+   923→   923→
+   924→   924→.compare-card h4 {
+   925→   925→  display: flex;
+   926→   926→  align-items: center;
+   927→   927→  gap: 8px;
+   928→   928→  font-size: var(--fs-small);
+   929→   929→  margin-bottom: 8px;
+   930→   930→}
+   931→   931→
+   932→   932→/* ---------- Пустое состояние ---------- */
+   933→   933→.empty {
+   934→   934→  text-align: center;
+   935→   935→  padding: var(--sp-8) var(--sp-5);
+   936→   936→  color: var(--text-tertiary);
+   937→   937→}
+   938→   938→
+   939→   939→.empty-icon {
+   940→   940→  font-size: 2.4rem;
+   941→   941→  margin-bottom: var(--sp-3);
+   942→   942→  opacity: 0.6;
+   943→   943→}
+   944→   944→
+   945→   945→/* ---------- Футер ---------- */
+   946→   946→.footer {
+   947→   947→  margin-top: auto;
+   948→   948→  padding: var(--sp-6) 0;
+   949→   949→  border-top: 1px solid var(--border);
+   950→   950→  color: var(--text-tertiary);
+   951→   951→  font-size: var(--fs-micro);
+   952→   952→}
+   953→   953→
+   954→   954→.footer-inner {
+   955→   955→  display: flex;
+   956→   956→  justify-content: space-between;
+   957→   957→  align-items: center;
+   958→   958→  gap: var(--sp-4);
+   959→   959→  flex-wrap: wrap;
+   960→   960→}
+   961→   961→
+   962→   962→/* ---------- Превью темы ---------- */
+   963→   963→.topic-preview {
+   964→   964→  height: 150px;
+   965→   965→  border-radius: var(--r-lg) var(--r-lg) 0 0;
+   966→   966→  position: relative;
+   967→   967→  overflow: hidden;
+   968→   968→  background: var(--stage-bg);
+   969→   969→  background-image: radial-gradient(ellipse 90% 70% at 50% 0%, rgba(94, 92, 230, 0.18), transparent),
+   970→   970→    radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+   971→   971→  background-size: auto, 18px 18px;
+   972→   972→}
+   973→   973→
+   974→   974→/* ---------- Dashboard ---------- */
+   975→   975→.dash-grid {
+   976→   976→  display: grid;
+   977→   977→  grid-template-columns: 1.4fr 1fr 1fr;
+   978→   978→  gap: var(--sp-5);
+   979→   979→  align-items: stretch;
+   980→   980→}
+   981→   981→
+   982→   982→@media (max-width: 960px) {
+   983→   983→  .dash-grid { grid-template-columns: 1fr 1fr; }
+   984→   984→}
+   985→   985→@media (max-width: 640px) {
+   986→   986→  .dash-grid { grid-template-columns: 1fr; }
+   987→   987→}
+   988→   988→
+   989→   989→.dash-card { display: flex; flex-direction: column; justify-content: space-between; }
+   990→   990→
+   991→   991→.lab-banner {
+   992→   992→  background: linear-gradient(120deg, rgba(94, 92, 230, 0.12), rgba(100, 210, 255, 0.1) 70%), var(--surface);
+   993→   993→  display: flex;
+   994→   994→  justify-content: space-between;
+   995→   995→  align-items: center;
+   996→   996→  gap: var(--sp-5);
+   997→   997→}
+   998→   998→
+   999→   999→/* ---------- Каталог ---------- */
+  1000→  1000→.topic-hero {
+  1001→  1001→  border-radius: var(--r-xl);
+  1002→  1002→  padding: var(--sp-7) var(--sp-6);
+  1003→  1003→  color: #fff;
+  1004→  1004→  position: relative;
+  1005→  1005→  overflow: hidden;
+  1006→  1006→  margin-bottom: var(--sp-6);
+  1007→  1007→}
+  1008→  1008→
+  1009→  1009→.topic-hero::after {
+  1010→  1010→  content: '';
+  1011→  1011→  position: absolute;
+  1012→  1012→  inset: 0;
+  1013→  1013→  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+  1014→  1014→  background-size: 20px 20px;
+  1015→  1015→  pointer-events: none;
+  1016→  1016→}
+  1017→  1017→
+  1018→  1018→.lesson-list {
+  1019→  1019→  display: flex;
+  1020→  1020→  flex-direction: column;
+  1021→  1021→  gap: var(--sp-2);
+  1022→  1022→}
+  1023→  1023→
+  1024→  1024→.back-link {
+  1025→  1025→  display: inline-flex;
+  1026→  1026→  align-items: center;
+  1027→  1027→  gap: 8px;
+  1028→  1028→  font-size: var(--fs-small);
+  1029→  1029→  font-weight: 600;
+  1030→  1030→  color: var(--text-secondary);
+  1031→  1031→  margin-bottom: var(--sp-4);
+  1032→  1032→}
+  1033→  1033→
+  1034→  1034→.back-link:hover { color: var(--text); text-decoration: none; }
+  1035→  1035→
+  1036→  1036→/* ---------- Страница урока ---------- */
+  1037→  1037→.lesson-head {
+  1038→  1038→  padding: var(--sp-7) 0 var(--sp-5);
+  1039→  1039→}
+  1040→  1040→
+  1041→  1041→.lesson-breadcrumb {
+  1042→  1042→  display: flex;
+  1043→  1043→  align-items: center;
+  1044→  1044→  gap: 10px;
+  1045→  1045→  flex-wrap: wrap;
+  1046→  1046→  margin-bottom: var(--sp-4);
+  1047→  1047→}
+  1048→  1048→
+  1049→  1049→.lesson-title {
+  1050→  1050→  font-size: var(--fs-h1);
+  1051→  1051→  margin-bottom: var(--sp-3);
+  1052→  1052→}
+  1053→  1053→
+  1054→  1054→.lesson-goal {
+  1055→  1055→  font-size: 1.08rem;
+  1056→  1056→  color: var(--text-secondary);
+  1057→  1057→  max-width: 720px;
+  1058→  1058→}
+  1059→  1059→
+  1060→  1060→.lesson-grid {
+  1061→  1061→  display: grid;
+  1062→  1062→  grid-template-columns: 1fr 340px;
+  1063→  1063→  gap: var(--sp-5);
+  1064→  1064→  align-items: start;
+  1065→  1065→  margin: var(--sp-5) 0 var(--sp-7);
+  1066→  1066→}
+  1067→  1067→
+  1068→  1068→@media (max-width: 980px) {
+  1069→  1069→  .lesson-grid { grid-template-columns: 1fr; }
+  1070→  1070→}
+  1071→  1071→
+  1072→  1072→.lesson-main { display: flex; flex-direction: column; gap: var(--sp-5); min-width: 0; }
+  1073→  1073→
+  1074→  1074→.lesson-side { display: flex; flex-direction: column; gap: var(--sp-4); position: sticky; top: calc(var(--nav-h) + 16px); }
+  1075→  1075→
+  1076→  1076→@media (max-width: 980px) {
+  1077→  1077→  .lesson-side { position: static; }
+  1078→  1078→}
+  1079→  1079→
+  1080→  1080→.explain-block h3 {
+  1081→  1081→  display: flex;
+  1082→  1082→  align-items: center;
+  1083→  1083→  gap: 10px;
+  1084→  1084→  font-size: var(--fs-h3);
+  1085→  1085→  margin-bottom: var(--sp-3);
+  1086→  1086→}
+  1087→  1087→
+  1088→  1088→.explain-block p {
+  1089→  1089→  color: var(--text-secondary);
+  1090→  1090→  margin-bottom: var(--sp-3);
+  1091→  1091→  max-width: 70ch;
+  1092→  1092→}
+  1093→  1093→
+  1094→  1094→.explain-block p:last-child { margin-bottom: 0; }
+  1095→  1095→
+  1096→  1096→.explain-num {
+  1097→  1097→  width: 30px;
+  1098→  1098→  height: 30px;
+  1099→  1099→  border-radius: 50%;
+  1100→  1100→  background: var(--accent-soft);
+  1101→  1101→  color: var(--accent-strong);
+  1102→  1102→  display: inline-flex;
+  1103→  1103→  align-items: center;
+  1104→  1104→  justify-content: center;
+  1105→  1105→  font-size: var(--fs-micro);
+  1106→  1106→  font-weight: 700;
+  1107→  1107→  flex-shrink: 0;
+  1108→  1108→}
+  1109→  1109→
+  1110→  1110→.lesson-nav-row {
+  1111→  1111→  display: flex;
+  1112→  1112→  justify-content: space-between;
+  1113→  1113→  gap: var(--sp-3);
+  1114→  1114→  padding: var(--sp-5) 0 var(--sp-7);
+  1115→  1115→}
+  1116→  1116→
+  1117→  1117→.lesson-nav-card {
+  1118→  1118→  flex: 1;
+  1119→  1119→  min-width: 0;
+  1120→  1120→}
+  1121→  1121→
+  1122→  1122→.spec-title {
+  1123→  1123→  font-size: var(--fs-micro);
+  1124→  1124→  font-weight: 700;
+  1125→  1125→  letter-spacing: 0.06em;
+  1126→  1126→  text-transform: uppercase;
+  1127→  1127→  color: var(--text-tertiary);
+  1128→  1128→  margin-bottom: var(--sp-3);
+  1129→  1129→}
+  1130→  1130→
+  1131→  1131→.side-card h4 { font-size: var(--fs-body); margin-bottom: 10px; }
+  1132→  1132→
+  1133→  1133→/* ---------- Библиотека ---------- */
+  1134→  1134→.lib-row {
+  1135→  1135→  display: flex;
+  1136→  1136→  gap: var(--sp-4);
+  1137→  1137→  align-items: flex-start;
+  1138→  1138→  justify-content: space-between;
+  1139→  1139→  flex-wrap: wrap;
+  1140→  1140→}
+  1141→  1141→
+  1142→  1142→/* ---------- Профиль ---------- */
+  1143→  1143→.profile-row {
+  1144→  1144→  display: flex;
+  1145→  1145→  align-items: center;
+  1146→  1146→  gap: var(--sp-4);
+  1147→  1147→  margin-bottom: var(--sp-5);
+  1148→  1148→}
+  1149→  1149→
+  1150→  1150→.danger-zone {
+  1151→  1151→  border: 1px solid rgba(229, 72, 77, 0.3);
+  1152→  1152→  background: var(--error-soft);
+  1153→  1153→}
+  1154→  1154→

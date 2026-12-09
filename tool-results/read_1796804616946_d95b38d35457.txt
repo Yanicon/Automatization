@@ -1,0 +1,1153 @@
+     1→/* ============================================================
+     2→   Motion Lab — Тема 6: Переходы и маршруты. Демо-компоненты.
+     3→   Мини-модели переходов внутри одной сцены: экраны, shared
+     4→   element (FLIP), модальный слой, навигация и reduced motion.
+     5→   Движение ведётся rAF-драйвером с аккуратной очисткой.
+     6→   ============================================================ */
+     7→
+     8→import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+     9→import { usePrefersReducedMotion } from './useClock';
+    10→import { DemoStage, Param, Segmented } from './ui';
+    11→import { clamp01, easeInOut, easeOut, lerp, type EasingFn } from './motion';
+    12→
+    13→/* ---------- Общий rAF-драйвер переходов ---------- */
+    14→
+    15→type TransitionStep = (p: number) => void;
+    16→
+    17→/**
+    18→ * Проигрывает переход на requestAnimationFrame: step получает
+    19→ * easing-прогресс 0..1. Очистка rAF выполняется автоматически
+    20→ * при размонтировании и при перезапуске.
+    21→ */
+    22→function useRafTransition(): {
+    23→  run: (duration: number, step: TransitionStep, done?: () => void, ease?: EasingFn) => void;
+    24→  stop: () => void;
+    25→} {
+    26→  const rafRef = useRef<number | null>(null);
+    27→
+    28→  const stop = useCallback(() => {
+    29→    if (rafRef.current !== null) {
+    30→      cancelAnimationFrame(rafRef.current);
+    31→      rafRef.current = null;
+    32→    }
+    33→  }, []);
+    34→
+    35→  useEffect(() => stop, [stop]);
+    36→
+    37→  const run = useCallback(
+    38→    (duration: number, step: TransitionStep, done?: () => void, ease: EasingFn = easeOut) => {
+    39→      stop();
+    40→      if (duration <= 0) {
+    41→        step(1);
+    42→        if (done) done();
+    43→        return;
+    44→      }
+    45→      const t0 = performance.now();
+    46→      const tick = (now: number) => {
+    47→        const p = ease(clamp01((now - t0) / duration));
+    48→        step(p);
+    49→        if (p < 1) {
+    50→          rafRef.current = requestAnimationFrame(tick);
+    51→        } else {
+    52→          rafRef.current = null;
+    53→          if (done) done();
+    54→        }
+    55→      };
+    56→      rafRef.current = requestAnimationFrame(tick);
+    57→    },
+    58→    [stop]
+    59→  );
+    60→
+    61→  return { run, stop };
+    62→}
+    63→
+    64→/* ============================================================
+    65→   6.1 Связь экранов: переход сохраняет контекст
+    66→   ============================================================ */
+    67→
+    68→interface ScreenPose {
+    69→  listX: number;
+    70→  listOp: number;
+    71→  detX: number;
+    72→  detOp: number;
+    73→}
+    74→
+    75→const T6_LIST_POSE: ScreenPose = { listX: 0, listOp: 1, detX: 100, detOp: 0 };
+    76→const T6_DETAIL_POSE: ScreenPose = { listX: -30, listOp: 0.9, detX: 0, detOp: 1 };
+    77→
+    78→const T6_SCREEN_ITEMS = [
+    79→  {
+    80→    title: 'Дизайн-система',
+    81→    lines: ['Токены, компоненты и правила их сочетания.', 'Один источник правды для всего интерфейса.'],
+    82→  },
+    83→  {
+    84→    title: 'Анимация кнопок',
+    85→    lines: ['Hover, press и loading живут на одной кривой.', 'Отклик приходит мгновенно, без ожидания.'],
+    86→  },
+    87→  {
+    88→    title: 'Переходы',
+    89→    lines: ['Экраны связаны движением, а не сменой кадров.', 'Всегда понятно, откуда пришёл пользователь.'],
+    90→  },
+    91→] as const;
+    92→
+    93→export function DemoT6Screens() {
+    94→  const [screen, setScreen] = useState<'list' | 'detail'>('list');
+    95→  const [selected, setSelected] = useState(0);
+    96→  const [mode, setMode] = useState<'keep' | 'hard'>('keep');
+    97→  const [duration, setDuration] = useState(280);
+    98→  const [hdrOn, setHdrOn] = useState(true);
+    99→
+   100→  const { run, stop } = useRafTransition();
+   101→  const listRef = useRef<HTMLDivElement | null>(null);
+   102→  const detRef = useRef<HTMLDivElement | null>(null);
+   103→  const poseRef = useRef<ScreenPose>({ ...T6_LIST_POSE });
+   104→  const timerRef = useRef<number | null>(null);
+   105→
+   106→  const applyPose = useCallback(() => {
+   107→    const p = poseRef.current;
+   108→    if (listRef.current) {
+   109→      listRef.current.style.transform = `translateX(${p.listX}%)`;
+   110→      listRef.current.style.opacity = String(p.listOp);
+   111→    }
+   112→    if (detRef.current) {
+   113→      detRef.current.style.transform = `translateX(${p.detX}%)`;
+   114→      detRef.current.style.opacity = String(p.detOp);
+   115→    }
+   116→  }, []);
+   117→
+   118→  useLayoutEffect(() => {
+   119→    applyPose();
+   120→  }, [applyPose]);
+   121→
+   122→  useEffect(
+   123→    () => () => {
+   124→      stop();
+   125→      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+   126→    },
+   127→    [stop]
+   128→  );
+   129→
+   130→  const animatePose = (target: ScreenPose) => {
+   131→    const from = { ...poseRef.current };
+   132→    run(
+   133→      duration,
+   134→      (p) => {
+   135→        const s = poseRef.current;
+   136→        s.listX = lerp(from.listX, target.listX, p);
+   137→        s.listOp = lerp(from.listOp, target.listOp, p);
+   138→        s.detX = lerp(from.detX, target.detX, p);
+   139→        s.detOp = lerp(from.detOp, target.detOp, p);
+   140→        applyPose();
+   141→      },
+   142→      undefined,
+   143→      easeOut
+   144→    );
+   145→  };
+   146→
+   147→  // Антипример: мгновенная смена, шапка «мигает» — исчезает и появляется заново
+   148→  const hardSwap = (to: 'list' | 'detail') => {
+   149→    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+   150→    setHdrOn(false);
+   151→    Object.assign(poseRef.current, to === 'detail' ? T6_DETAIL_POSE : T6_LIST_POSE);
+   152→    applyPose();
+   153→    timerRef.current = window.setTimeout(() => {
+   154→      timerRef.current = null;
+   155→      setHdrOn(true);
+   156→    }, 90);
+   157→  };
+   158→
+   159→  const openItem = (id: number) => {
+   160→    setSelected(id);
+   161→    if (mode === 'hard') {
+   162→      setScreen('detail');
+   163→      hardSwap('detail');
+   164→      return;
+   165→    }
+   166→    setScreen('detail');
+   167→    animatePose(T6_DETAIL_POSE);
+   168→  };
+   169→
+   170→  const goBack = () => {
+   171→    if (mode === 'hard') {
+   172→      setScreen('list');
+   173→      hardSwap('list');
+   174→      return;
+   175→    }
+   176→    setScreen('list');
+   177→    animatePose(T6_LIST_POSE);
+   178→  };
+   179→
+   180→  const changeMode = (m: 'keep' | 'hard') => {
+   181→    setMode(m);
+   182→    setHdrOn(true);
+   183→    stop();
+   184→    Object.assign(poseRef.current, screen === 'detail' ? T6_DETAIL_POSE : T6_LIST_POSE);
+   185→    applyPose();
+   186→  };
+   187→
+   188→  const item = T6_SCREEN_ITEMS[selected];
+   189→  const isKeep = mode === 'keep';
+   190→
+   191→  return (
+   192→    <div className="demo-card">
+   193→      <DemoStage
+   194→        caption="Список → детали: шапка сохраняется"
+   195→        tall
+   196→        label="Переход от списка к деталям внутри мини-экрана"
+   197→        hint={isKeep ? 'Переход 200–350 мс: ни пустого кадра, ни мгновенной смены' : 'Антипример: шапка исчезает и появляется заново'}
+   198→      >
+   199→        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
+   200→          <div className="mini-screen" style={{ display: 'flex', flexDirection: 'column' }}>
+   201→            <div
+   202→              className="mini-screen-header"
+   203→              key={isKeep ? 'hdr-keep' : `hdr-${screen}`}
+   204→              style={isKeep ? undefined : { opacity: hdrOn ? 1 : 0, transition: 'none' }}
+   205→            >
+   206→              <span>{screen === 'list' ? 'Материалы' : item.title}</span>
+   207→            </div>
+   208→            <div style={{ position: 'relative', flex: 1, minHeight: 0 }}>
+   209→              <div ref={listRef} style={{ position: 'absolute', inset: 0, background: '#1a1a22' }}>
+   210→                <div className="mini-screen-body" style={{ gap: 12 }}>
+   211→                  {T6_SCREEN_ITEMS.map((it, i) => (
+   212→                    <button key={it.title} type="button" className="mini-item" onClick={() => openItem(i)}>
+   213→                      {it.title}
+   214→                    </button>
+   215→                  ))}
+   216→                </div>
+   217→              </div>
+   218→              <div ref={detRef} style={{ position: 'absolute', inset: 0, background: '#1a1a22' }}>
+   219→                <div className="mini-screen-body" style={{ gap: 12 }}>
+   220→                  <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--stage-text)' }}>{item.title}</div>
+   221→                  <div style={{ fontSize: '0.72rem', lineHeight: 1.55, color: 'var(--stage-muted)' }}>{item.lines[0]}</div>
+   222→                  <div style={{ fontSize: '0.72rem', lineHeight: 1.55, color: 'var(--stage-muted)' }}>{item.lines[1]}</div>
+   223→                  <button
+   224→                    type="button"
+   225→                    className="mini-item"
+   226→                    style={{ width: 'auto', alignSelf: 'flex-start', padding: '7px 14px' }}
+   227→                    onClick={goBack}
+   228→                  >
+   229→                    Назад
+   230→                  </button>
+   231→                </div>
+   232→              </div>
+   233→            </div>
+   234→          </div>
+   235→          <span className="stage-readout">
+   236→            {isKeep ? 'Шапка экрана живёт весь переход — контекст не исчезает' : 'Шапка исчезает и появляется заново — контекст теряется'}
+   237→          </span>
+   238→        </div>
+   239→      </DemoStage>
+   240→      <div className="demo-controls" role="group" aria-label="Параметры демо">
+   241→        <Segmented
+   242→          ariaLabel="Режим перехода"
+   243→          options={[
+   244→            { value: 'keep', label: 'Сохранять контекст' },
+   245→            { value: 'hard', label: 'Резкая смена' },
+   246→          ]}
+   247→          value={mode}
+   248→          onChange={changeMode}
+   249→        />
+   250→        <Param label="Длительность" value={duration} min={150} max={600} step={10} unit=" мс" onChange={setDuration} />
+   251→      </div>
+   252→    </div>
+   253→  );
+   254→}
+   255→
+   256→/* ============================================================
+   257→   6.2 Shared element: обложка продолжает движение (FLIP)
+   258→   ============================================================ */
+   259→
+   260→interface T6Rect {
+   261→  x: number;
+   262→  y: number;
+   263→  w: number;
+   264→  h: number;
+   265→}
+   266→
+   267→interface GhostPose {
+   268→  dx: number;
+   269→  dy: number;
+   270→  sx: number;
+   271→  sy: number;
+   272→}
+   273→
+   274→const T6_SHARE_CARDS = [
+   275→  {
+   276→    title: 'Сетка и ритм',
+   277→    sub: 'Модульная система',
+   278→    color: '#8a88ff',
+   279→    lines: ['Восьмипиксельная сетка держит вертикальный ритм.', 'Отступы кодируют иерархию сильнее, чем размер шрифта.'],
+   280→  },
+   281→  {
+   282→    title: 'Цвет и контраст',
+   283→    sub: 'Палитра темы',
+   284→    color: '#64d2ff',
+   285→    lines: ['Контраст текста с фоном — не ниже 4.5:1.', 'Акцентный цвет один, поддерживающих — не больше двух.'],
+   286→  },
+   287→  {
+   288→    title: 'Типографика',
+   289→    sub: 'Шкала размеров',
+   290→    color: '#ffb340',
+   291→    lines: ['Три начертания закрывают все задачи интерфейса.', 'Межстрочный интервал 1.4–1.6 читается спокойнее всего.'],
+   292→  },
+   293→] as const;
+   294→
+   295→export function DemoT6SharedElement() {
+   296→  const [selected, setSelected] = useState<number | null>(null);
+   297→  const [duration, setDuration] = useState(320);
+   298→
+   299→  const { run, stop } = useRafTransition();
+   300→  const screenRef = useRef<HTMLDivElement | null>(null);
+   301→  const listLayerRef = useRef<HTMLDivElement | null>(null);
+   302→  const detLayerRef = useRef<HTMLDivElement | null>(null);
+   303→  const listCoverRefs = useRef<(HTMLSpanElement | null)[]>([]);
+   304→  const detCoverRef = useRef<HTMLSpanElement | null>(null);
+   305→  const ghostRef = useRef<HTMLDivElement | null>(null);
+   306→  const srcRectRef = useRef<T6Rect | null>(null);
+   307→  const ghostPoseRef = useRef<GhostPose>({ dx: 0, dy: 0, sx: 1, sy: 1 });
+   308→  const layerPoseRef = useRef({ listOp: 1, detOp: 0 });
+   309→  const durationRef = useRef(duration);
+   310→  durationRef.current = duration;
+   311→
+   312→  /** Прямоугольник элемента в координатах мини-экрана */
+   313→  const relRect = useCallback((el: HTMLElement): T6Rect => {
+   314→    const c = screenRef.current?.getBoundingClientRect();
+   315→    const r = el.getBoundingClientRect();
+   316→    if (!c) return { x: r.left, y: r.top, w: r.width, h: r.height };
+   317→    return { x: r.left - c.left, y: r.top - c.top, w: r.width, h: r.height };
+   318→  }, []);
+   319→
+   320→  const applyGhost = useCallback(() => {
+   321→    const g = ghostRef.current;
+   322→    if (!g) return;
+   323→    const gp = ghostPoseRef.current;
+   324→    g.style.transform = `translate(${gp.dx}px, ${gp.dy}px) scale(${gp.sx}, ${gp.sy})`;
+   325→  }, []);
+   326→
+   327→  const applyLayers = useCallback(() => {
+   328→    const lp = layerPoseRef.current;
+   329→    if (listLayerRef.current) listLayerRef.current.style.opacity = String(lp.listOp);
+   330→    if (detLayerRef.current) detLayerRef.current.style.opacity = String(lp.detOp);
+   331→  }, []);
+   332→
+   333→  useLayoutEffect(() => {
+   334→    applyLayers();
+   335→  }, [applyLayers]);
+   336→
+   337→  /** Полёт обложки из srcRect в шапку деталей + кроссфейд слоёв */
+   338→  const flyToDetail = useCallback(
+   339→    (index: number, srcRect: T6Rect) => {
+   340→      const targetEl = detCoverRef.current;
+   341→      const g = ghostRef.current;
+   342→      if (!targetEl || !g) return;
+   343→      const tr = relRect(targetEl);
+   344→      g.style.left = `${tr.x}px`;
+   345→      g.style.top = `${tr.y}px`;
+   346→      g.style.width = `${tr.w}px`;
+   347→      g.style.height = `${tr.h}px`;
+   348→      g.style.background = T6_SHARE_CARDS[index].color;
+   349→      g.style.opacity = '1';
+   350→      ghostPoseRef.current = { dx: srcRect.x - tr.x, dy: srcRect.y - tr.y, sx: srcRect.w / tr.w, sy: srcRect.h / tr.h };
+   351→      applyGhost();
+   352→      const gf = { ...ghostPoseRef.current };
+   353→      const lf = { ...layerPoseRef.current };
+   354→      run(
+   355→        durationRef.current,
+   356→        (p) => {
+   357→          const gp = ghostPoseRef.current;
+   358→          gp.dx = lerp(gf.dx, 0, p);
+   359→          gp.dy = lerp(gf.dy, 0, p);
+   360→          gp.sx = lerp(gf.sx, 1, p);
+   361→          gp.sy = lerp(gf.sy, 1, p);
+   362→          applyGhost();
+   363→          layerPoseRef.current.listOp = lerp(lf.listOp, 0, p);
+   364→          layerPoseRef.current.detOp = lerp(lf.detOp, 1, p);
+   365→          applyLayers();
+   366→        },
+   367→        undefined,
+   368→        easeInOut
+   369→      );
+   370→    },
+   371→    [relRect, applyGhost, applyLayers, run]
+   372→  );
+   373→
+   374→  // FLIP: Last — после коммита рендера деталей измеряем цель и доигрываем (Invert → Play)
+   375→  useLayoutEffect(() => {
+   376→    if (selected === null) return;
+   377→    const src = srcRectRef.current;
+   378→    if (src) flyToDetail(selected, src);
+   379→  }, [selected, flyToDetail]);
+   380→
+   381→  const openCard = (i: number) => {
+   382→    const cover = listCoverRefs.current[i];
+   383→    if (!cover) return;
+   384→    const src = relRect(cover);
+   385→    srcRectRef.current = src;
+   386→    if (selected === i) {
+   387→      // карточка уже открыта — доигрываем слой до полного состояния
+   388→      flyToDetail(i, src);
+   389→      return;
+   390→    }
+   391→    setSelected(i);
+   392→  };
+   393→
+   394→  const closeCard = () => {
+   395→    if (selected === null) return;
+   396→    const g = ghostRef.current;
+   397→    const cover = listCoverRefs.current[selected];
+   398→    if (!g || !cover) {
+   399→      setSelected(null);
+   400→      return;
+   401→    }
+   402→    stop();
+   403→    const from = relRect(g); // текущее визуальное положение обложки
+   404→    const to = relRect(cover); // ячейка карточки в списке
+   405→    g.style.left = `${to.x}px`;
+   406→    g.style.top = `${to.y}px`;
+   407→    g.style.width = `${to.w}px`;
+   408→    g.style.height = `${to.h}px`;
+   409→    g.style.background = T6_SHARE_CARDS[selected].color;
+   410→    g.style.opacity = '1';
+   411→    ghostPoseRef.current = { dx: from.x - to.x, dy: from.y - to.y, sx: from.w / to.w, sy: from.h / to.h };
+   412→    applyGhost();
+   413→    const gf = { ...ghostPoseRef.current };
+   414→    const lf = { ...layerPoseRef.current };
+   415→    run(
+   416→      durationRef.current,
+   417→      (p) => {
+   418→        const gp = ghostPoseRef.current;
+   419→        gp.dx = lerp(gf.dx, 0, p);
+   420→        gp.dy = lerp(gf.dy, 0, p);
+   421→        gp.sx = lerp(gf.sx, 1, p);
+   422→        gp.sy = lerp(gf.sy, 1, p);
+   423→        applyGhost();
+   424→        layerPoseRef.current.listOp = lerp(lf.listOp, 1, p);
+   425→        layerPoseRef.current.detOp = lerp(lf.detOp, 0, p);
+   426→        applyLayers();
+   427→      },
+   428→      () => {
+   429→        g.style.opacity = '0';
+   430→        setSelected(null);
+   431→      },
+   432→      easeInOut
+   433→    );
+   434→  };
+   435→
+   436→  const item = selected !== null ? T6_SHARE_CARDS[selected] : null;
+   437→
+   438→  return (
+   439→    <div className="demo-card">
+   440→      <DemoStage caption="Обложка продолжает движение" tall label="Shared element: перелёт обложки из карточки в шапку деталей" hint="FLIP: First — Last — Invert — Play">
+   441→        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
+   442→          <div className="mini-screen" ref={screenRef}>
+   443→            <div ref={listLayerRef} style={{ position: 'absolute', inset: 0, background: '#1a1a22' }}>
+   444→              <div className="mini-screen-header">
+   445→                <span>Статьи</span>
+   446→              </div>
+   447→              <div className="mini-screen-body" style={{ gap: 12 }}>
+   448→                {T6_SHARE_CARDS.map((card, i) => (
+   449→                  <button key={card.title} type="button" className="mini-item" style={{ display: 'flex', alignItems: 'center', gap: 10 }} onClick={() => openCard(i)}>
+   450→                    <span
+   451→                      ref={(el) => {
+   452→                        listCoverRefs.current[i] = el;
+   453→                      }}
+   454→                      style={{ width: 46, height: 46, borderRadius: 10, background: card.color, flexShrink: 0 }}
+   455→                    />
+   456→                    <span style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+   457→                      <span style={{ fontWeight: 600 }}>{card.title}</span>
+   458→                      <span style={{ fontSize: '0.68rem', color: 'var(--stage-muted)' }}>{card.sub}</span>
+   459→                    </span>
+   460→                  </button>
+   461→                ))}
+   462→              </div>
+   463→            </div>
+   464→            <div ref={detLayerRef} style={{ position: 'absolute', inset: 0, background: '#1a1a22' }}>
+   465→              {item && (
+   466→                <>
+   467→                  <div className="mini-screen-header" style={{ justifyContent: 'flex-start', gap: 10 }}>
+   468→                    <span ref={detCoverRef} style={{ width: 52, height: 52, borderRadius: 10, background: item.color, flexShrink: 0 }} />
+   469→                    <span style={{ fontWeight: 700, lineHeight: 1.2 }}>{item.title}</span>
+   470→                  </div>
+   471→                  <div className="mini-screen-body" style={{ gap: 12 }}>
+   472→                    <div style={{ fontSize: '0.72rem', lineHeight: 1.55, color: 'var(--stage-muted)' }}>{item.lines[0]}</div>
+   473→                    <div style={{ fontSize: '0.72rem', lineHeight: 1.55, color: 'var(--stage-muted)' }}>{item.lines[1]}</div>
+   474→                    <button
+   475→                      type="button"
+   476→                      className="mini-item"
+   477→                      style={{ width: 'auto', alignSelf: 'flex-start', padding: '7px 14px' }}
+   478→                      onClick={closeCard}
+   479→                    >
+   480→                      Назад
+   481→                    </button>
+   482→                  </div>
+   483→                </>
+   484→              )}
+   485→            </div>
+   486→            {/* Летящая копия обложки: измеряется и доигрывает в целевую позицию */}
+   487→            <div
+   488→              ref={ghostRef}
+   489→              style={{
+   490→                position: 'absolute',
+   491→                left: 0,
+   492→                top: 0,
+   493→                width: 0,
+   494→                height: 0,
+   495→                borderRadius: 10,
+   496→                opacity: 0,
+   497→                zIndex: 3,
+   498→                pointerEvents: 'none',
+   499→                transformOrigin: 'top left',
+   500→              }}
+   501→            />
+   502→          </div>
+   503→          <span className="stage-readout">FLIP · {duration} мс · ease-in-out · обложка 46×46 → 52×52</span>
+   504→        </div>
+   505→      </DemoStage>
+   506→      <div className="demo-controls" role="group" aria-label="Параметры демо">
+   507→        <Param label="Длительность полёта" value={duration} min={150} max={600} step={10} unit=" мс" onChange={setDuration} />
+   508→        <span className="demo-note">
+   509→          Обложка измеряется до и после рендера деталей, ставится в инвертированную позу и доигрывает движение в целевую точку; остальной список уходит в fade.
+   510→        </span>
+   511→      </div>
+   512→    </div>
+   513→  );
+   514→}
+   515→
+   516→/* ============================================================
+   517→   6.3 Modal и overlay: открытие и закрытие слоя
+   518→   ============================================================ */
+   519→
+   520→type T6ModalPhase = 'closed' | 'opening' | 'open' | 'closing';
+   521→
+   522→const T6_MODAL_CLOSE_MS = 240;
+   523→
+   524→const t6MiniBtn: CSSProperties = {
+   525→  flex: 1,
+   526→  padding: '8px 10px',
+   527→  borderRadius: 10,
+   528→  border: '1px solid var(--stage-border)',
+   529→  background: 'var(--stage-surface)',
+   530→  color: 'var(--stage-text)',
+   531→  fontSize: '0.72rem',
+   532→  fontWeight: 600,
+   533→  cursor: 'pointer',
+   534→  textAlign: 'center',
+   535→};
+   536→
+   537→export function DemoT6Modal() {
+   538→  const [phase, setPhase] = useState<T6ModalPhase>('closed');
+   539→  const [duration, setDuration] = useState(260);
+   540→  const [closeMode, setCloseMode] = useState<'animated' | 'instant'>('animated');
+   541→
+   542→  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+   543→  const triggerRef = useRef<HTMLButtonElement | null>(null);
+   544→  const timerRef = useRef<number | null>(null);
+   545→
+   546→  const entered = phase === 'open';
+   547→  const overlayMs = Math.max(120, Math.round(duration * 0.78));
+   548→
+   549→  useEffect(
+   550→    () => () => {
+   551→      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+   552→    },
+   553→    []
+   554→  );
+   555→
+   556→  // Открытие: два кадра в стартовой позе, затем переход в целевую
+   557→  useEffect(() => {
+   558→    if (phase !== 'opening') return;
+   559→    let inner = 0;
+   560→    const outer = requestAnimationFrame(() => {
+   561→      inner = requestAnimationFrame(() => setPhase('open'));
+   562→    });
+   563→    return () => {
+   564→      cancelAnimationFrame(outer);
+   565→      cancelAnimationFrame(inner);
+   566→    };
+   567→  }, [phase]);
+   568→
+   569→  // Фокус внутрь слоя при открытии
+   570→  useEffect(() => {
+   571→    if (phase === 'opening') closeBtnRef.current?.focus();
+   572→  }, [phase]);
+   573→
+   574→  const closeLayer = useCallback(() => {
+   575→    if (phase === 'opening') {
+   576→      setPhase('closed');
+   577→      triggerRef.current?.focus();
+   578→      return;
+   579→    }
+   580→    if (phase !== 'open') return;
+   581→    if (closeMode === 'instant') {
+   582→      setPhase('closed');
+   583→      triggerRef.current?.focus();
+   584→      return;
+   585→    }
+   586→    setPhase('closing');
+   587→    timerRef.current = window.setTimeout(() => {
+   588→      timerRef.current = null;
+   589→      setPhase('closed');
+   590→      triggerRef.current?.focus();
+   591→    }, T6_MODAL_CLOSE_MS);
+   592→  }, [phase, closeMode]);
+   593→
+   594→  // Escape работает, только пока слой открыт; слушатель снимается в cleanup
+   595→  useEffect(() => {
+   596→    if (phase !== 'open') return;
+   597→    const onKey = (e: KeyboardEvent) => {
+   598→      if (e.key === 'Escape') closeLayer();
+   599→    };
+   600→    window.addEventListener('keydown', onKey);
+   601→    return () => window.removeEventListener('keydown', onKey);
+   602→  }, [phase, closeLayer]);
+   603→
+   604→  const openLayer = () => {
+   605→    if (phase !== 'closed') return;
+   606→    if (timerRef.current !== null) {
+   607→      window.clearTimeout(timerRef.current);
+   608→      timerRef.current = null;
+   609→    }
+   610→    setPhase('opening');
+   611→  };
+   612→
+   613→  const phaseLabel = phase === 'closed' ? 'закрыто' : phase === 'opening' ? 'открытие' : phase === 'open' ? 'открыто' : 'закрытие';
+   614→
+   615→  return (
+   616→    <div className="demo-card">
+   617→      <DemoStage caption="Слой приходит ближе" tall label="Модальный слой: открытие и закрытие с обратной анимацией" hint="Кнопка, клик по фону или Escape закрывают слой — с обратной анимацией">
+   618→        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
+   619→          <div className="mini-screen" style={{ display: 'flex', flexDirection: 'column' }}>
+   620→            <div className="mini-screen-header">
+   621→              <span>Настройки</span>
+   622→            </div>
+   623→            <div className="mini-screen-body" style={{ flex: 1, gap: 12 }}>
+   624→              {['Аккаунт', 'Уведомления', 'Тема оформления'].map((label) => (
+   625→                <div key={label} className="mini-item" style={{ cursor: 'default' }}>
+   626→                  {label}
+   627→                </div>
+   628→              ))}
+   629→              <button
+   630→                ref={triggerRef}
+   631→                type="button"
+   632→                className="mini-item"
+   633→                onClick={openLayer}
+   634→                style={{ background: '#8a88ff', borderColor: 'transparent', color: '#14141c', fontWeight: 700, textAlign: 'center' }}
+   635→              >
+   636→                Открыть слой
+   637→              </button>
+   638→            </div>
+   639→            {phase !== 'closed' && (
+   640→              <div
+   641→                className="scene-modal-overlay"
+   642→                onClick={closeLayer}
+   643→                style={{
+   644→                  opacity: entered ? 1 : 0,
+   645→                  transition: `opacity ${overlayMs}ms ease-out`,
+   646→                  pointerEvents: entered ? 'auto' : 'none',
+   647→                }}
+   648→              >
+   649→                <div
+   650→                  className="scene-modal"
+   651→                  onClick={(e) => e.stopPropagation()}
+   652→                  style={{
+   653→                    padding: 16,
+   654→                    opacity: entered ? 1 : 0,
+   655→                    transform: entered ? 'translateY(0) scale(1)' : 'translateY(16px) scale(0.97)',
+   656→                    transition: `transform ${duration}ms cubic-bezier(0, 0, 0.58, 1), opacity ${duration}ms ease-out`,
+   657→                  }}
+   658→                >
+   659→                  <div style={{ fontWeight: 700, fontSize: '0.85rem', marginBottom: 6 }}>Подтверждение</div>
+   660→                  <div style={{ fontSize: '0.7rem', lineHeight: 1.5, color: 'var(--stage-muted)', marginBottom: 14 }}>
+   661→                    Изменения применятся ко всем экранам приложения.
+   662→                  </div>
+   663→                  <div style={{ display: 'flex', gap: 8 }}>
+   664→                    <button ref={closeBtnRef} type="button" onClick={closeLayer} style={t6MiniBtn}>
+   665→                      Закрыть
+   666→                    </button>
+   667→                    <button type="button" onClick={closeLayer} style={{ ...t6MiniBtn, background: '#8a88ff', borderColor: 'transparent', color: '#14141c' }}>
+   668→                      Применить
+   669→                    </button>
+   670→                  </div>
+   671→                </div>
+   672→              </div>
+   673→            )}
+   674→          </div>
+   675→          <span className="stage-readout">
+   676→            Фаза: {phaseLabel} · закрытие за {closeMode === 'animated' ? `${T6_MODAL_CLOSE_MS} мс` : '0 мс'}
+   677→          </span>
+   678→        </div>
+   679→      </DemoStage>
+   680→      <div className="demo-controls" role="group" aria-label="Параметры демо">
+   681→        <Segmented
+   682→          ariaLabel="Режим закрытия"
+   683→          options={[
+   684→            { value: 'animated', label: 'С обратной анимацией' },
+   685→            { value: 'instant', label: 'Мгновенное закрытие' },
+   686→          ]}
+   687→          value={closeMode}
+   688→          onChange={setCloseMode}
+   689→        />
+   690→        <Param label="Длительность открытия" value={duration} min={150} max={600} step={10} unit=" мс" onChange={setDuration} />
+   691→      </div>
+   692→    </div>
+   693→  );
+   694→}
+   695→
+   696→/* ============================================================
+   697→   6.4 Navigation transitions: вперёд и назад зеркальны
+   698→   ============================================================ */
+   699→
+   700→interface T6NavPose {
+   701→  l1x: number;
+   702→  dim: number;
+   703→  l2x: number;
+   704→  l2op: number;
+   705→}
+   706→
+   707→const T6_NAV_ROOT: T6NavPose = { l1x: 0, dim: 0, l2x: 100, l2op: 1 };
+   708→const T6_NAV_PUSHED: T6NavPose = { l1x: -25, dim: 0.35, l2x: 0, l2op: 1 };
+   709→
+   710→const T6_NAV_ITEMS = ['Новинки', 'Популярное', 'Архив'] as const;
+   711→
+   712→export function DemoT6Nav() {
+   713→  const [level, setLevel] = useState<1 | 2>(1);
+   714→  const [mode, setMode] = useState<'coordinated' | 'random'>('coordinated');
+   715→  const [duration, setDuration] = useState(300);
+   716→  const [lastDir, setLastDir] = useState<'push' | 'pop' | null>(null);
+   717→
+   718→  const { run, stop } = useRafTransition();
+   719→  const l1Ref = useRef<HTMLDivElement | null>(null);
+   720→  const dimRef = useRef<HTMLDivElement | null>(null);
+   721→  const l2Ref = useRef<HTMLDivElement | null>(null);
+   722→  const poseRef = useRef<T6NavPose>({ ...T6_NAV_ROOT });
+   723→
+   724→  const applyPose = useCallback(() => {
+   725→    const p = poseRef.current;
+   726→    if (l1Ref.current) l1Ref.current.style.transform = `translateX(${p.l1x}%)`;
+   727→    if (dimRef.current) dimRef.current.style.opacity = String(p.dim);
+   728→    if (l2Ref.current) {
+   729→      l2Ref.current.style.transform = `translateX(${p.l2x}%)`;
+   730→      l2Ref.current.style.opacity = String(p.l2op);
+   731→    }
+   732→  }, []);
+   733→
+   734→  useLayoutEffect(() => {
+   735→    applyPose();
+   736→  }, [applyPose]);
+   737→
+   738→  useEffect(
+   739→    () => () => {
+   740→      stop();
+   741→    },
+   742→    [stop]
+   743→  );
+   744→
+   745→  // Вперёд: новый слой въезжает справа (100% → 0), старый уходит влево с затемнением
+   746→  const push = () => {
+   747→    setLevel(2);
+   748→    setLastDir('push');
+   749→    const from = { ...poseRef.current };
+   750→    run(
+   751→      duration,
+   752→      (p) => {
+   753→        const s = poseRef.current;
+   754→        s.l1x = lerp(from.l1x, T6_NAV_PUSHED.l1x, p);
+   755→        s.dim = lerp(from.dim, T6_NAV_PUSHED.dim, p);
+   756→        s.l2x = lerp(from.l2x, T6_NAV_PUSHED.l2x, p);
+   757→        s.l2op = lerp(from.l2op, T6_NAV_PUSHED.l2op, p);
+   758→        applyPose();
+   759→      },
+   760→      undefined,
+   761→      easeOut
+   762→    );
+   763→  };
+   764→
+   765→  const pop = () => {
+   766→    setLevel(1);
+   767→    setLastDir('pop');
+   768→    const from = { ...poseRef.current };
+   769→    if (mode === 'random') {
+   770→      // Ориентация сломана: назад слой уезжает в ту же сторону, что и при «вперёд»
+   771→      run(
+   772→        duration,
+   773→        (p) => {
+   774→          const s = poseRef.current;
+   775→          s.l1x = lerp(from.l1x, 0, p);
+   776→          s.dim = lerp(from.dim, 0, p);
+   777→          s.l2x = lerp(from.l2x, -30, p);
+   778→          s.l2op = lerp(from.l2op, 0, p);
+   779→          applyPose();
+   780→        },
+   781→        () => {
+   782→          Object.assign(poseRef.current, T6_NAV_ROOT);
+   783→          applyPose();
+   784→        },
+   785→        easeOut
+   786→      );
+   787→      return;
+   788→    }
+   789→    // Назад — строго зеркально: верхний слой уходит вправо, нижний возвращается
+   790→    run(
+   791→      duration,
+   792→      (p) => {
+   793→        const s = poseRef.current;
+   794→        s.l1x = lerp(from.l1x, T6_NAV_ROOT.l1x, p);
+   795→        s.dim = lerp(from.dim, T6_NAV_ROOT.dim, p);
+   796→        s.l2x = lerp(from.l2x, T6_NAV_ROOT.l2x, p);
+   797→        s.l2op = lerp(from.l2op, T6_NAV_ROOT.l2op, p);
+   798→        applyPose();
+   799→      },
+   800→      undefined,
+   801→      easeOut
+   802→    );
+   803→  };
+   804→
+   805→  const changeMode = (m: 'coordinated' | 'random') => {
+   806→    setMode(m);
+   807→    stop();
+   808→    Object.assign(poseRef.current, level === 2 ? T6_NAV_PUSHED : T6_NAV_ROOT);
+   809→    applyPose();
+   810→  };
+   811→
+   812→  const forwardLike = lastDir === 'push' || (lastDir === 'pop' && mode === 'random');
+   813→  const backLike = lastDir === 'pop' && mode === 'coordinated';
+   814→  const broken = mode === 'random' && lastDir === 'pop';
+   815→
+   816→  return (
+   817→    <div className="demo-card">
+   818→      <DemoStage caption="Стек навигации: вперёд и назад зеркальны" tall label="Навигация между двумя уровнями с зеркальными направлениями" hint="Уровень вложенности кодируется направлением движения">
+   819→        <div style={{ display: 'flex', alignItems: 'center', gap: 26 }}>
+   820→          <div className="mini-screen">
+   821→            <div ref={l1Ref} style={{ position: 'absolute', inset: 0, background: '#1a1a22' }}>
+   822→              <div className="mini-screen-header">
+   823→                <span>Каталог</span>
+   824→              </div>
+   825→              <div className="mini-screen-body" style={{ gap: 12 }}>
+   826→                {T6_NAV_ITEMS.map((label) => (
+   827→                  <button key={label} type="button" className="mini-item" onClick={push}>
+   828→                    {label}
+   829→                  </button>
+   830→                ))}
+   831→              </div>
+   832→              <div ref={dimRef} style={{ position: 'absolute', inset: 0, background: '#000', opacity: 0, pointerEvents: 'none' }} />
+   833→            </div>
+   834→            <div ref={l2Ref} style={{ position: 'absolute', inset: 0, background: '#1a1a22' }}>
+   835→              <div className="mini-screen-header">
+   836→                <span>Уровень 2</span>
+   837→              </div>
+   838→              <div className="mini-screen-body" style={{ gap: 12 }}>
+   839→                <div style={{ fontSize: '0.72rem', lineHeight: 1.55, color: 'var(--stage-muted)' }}>
+   840→                  Вы на уровень ниже: верхний слой приехал справа, нижний уехал влево и затемнился.
+   841→                </div>
+   842→                <button
+   843→                  type="button"
+   844→                  className="mini-item"
+   845→                  style={{ width: 'auto', alignSelf: 'flex-start', padding: '7px 14px' }}
+   846→                  onClick={pop}
+   847→                >
+   848→                  Назад
+   849→                </button>
+   850→              </div>
+   851→            </div>
+   852→          </div>
+   853→          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+   854→            <span
+   855→              className="stage-readout"
+   856→              style={{ color: forwardLike ? 'var(--stage-accent)' : 'var(--stage-muted)', fontWeight: forwardLike ? 700 : 400 }}
+   857→            >
+   858→              → вперёд
+   859→            </span>
+   860→            <span
+   861→              className="stage-readout"
+   862→              style={{ color: backLike ? 'var(--stage-accent)' : 'var(--stage-muted)', fontWeight: backLike ? 700 : 400 }}
+   863→            >
+   864→              ← назад
+   865→            </span>
+   866→            <span className="stage-readout" style={{ maxWidth: 190 }}>
+   867→              {broken ? 'Назад едет влево, как вперёд, — ориентация стека сломана' : 'Назад — точное зеркало вперёда'}
+   868→            </span>
+   869→            <span className="stage-readout">Стек: {level === 2 ? 'Каталог → Уровень 2' : 'Каталог'}</span>
+   870→          </div>
+   871→        </div>
+   872→      </DemoStage>
+   873→      <div className="demo-controls" role="group" aria-label="Параметры демо">
+   874→        <Segmented
+   875→          ariaLabel="Согласованность направлений"
+   876→          options={[
+   877→            { value: 'coordinated', label: 'Согласованные направления' },
+   878→            { value: 'random', label: 'Случайные' },
+   879→          ]}
+   880→          value={mode}
+   881→          onChange={changeMode}
+   882→        />
+   883→        <Param label="Длительность" value={duration} min={150} max={500} step={10} unit=" мс" onChange={setDuration} />
+   884→      </div>
+   885→    </div>
+   886→  );
+   887→}
+   888→
+   889→/* ============================================================
+   890→   6.5 Reduced motion: альтернативы, а не отсутствие движения
+   891→   ============================================================ */
+   892→
+   893→type T6RMMode = 'full' | 'soft' | 'none';
+   894→
+   895→interface T6RMPose {
+   896→  listX: number;
+   897→  listOp: number;
+   898→  detX: number;
+   899→  detOp: number;
+   900→}
+   901→
+   902→const T6_RM_IDLE: T6RMPose = { listX: 0, listOp: 1, detX: 100, detOp: 0 };
+   903→const T6_RM_FULL: T6RMPose = { listX: -30, listOp: 0.9, detX: 0, detOp: 1 };
+   904→const T6_RM_SOFT: T6RMPose = { listX: 0, listOp: 0, detX: 0, detOp: 1 };
+   905→
+   906→const T6_RM_ITEMS = [
+   907→  {
+   908→    title: 'Профиль',
+   909→    lines: ['Имя, аватар и настройки входа.', 'Данные синхронизируются между устройствами.'],
+   910→  },
+   911→  {
+   912→    title: 'Уведомления',
+   913→    lines: ['Каналы, тихие часы и приоритеты.', 'Каждое уведомление отключается точечно.'],
+   914→  },
+   915→  {
+   916→    title: 'Приватность',
+   917→    lines: ['Кто видит вашу активность и историю.', 'Экспорт и удаление данных — в один шаг.'],
+   918→  },
+   919→] as const;
+   920→
+   921→export function DemoT6ReducedMotion() {
+   922→  const prefersReduced = usePrefersReducedMotion();
+   923→  const [mode, setMode] = useState<T6RMMode>(() => (prefersReduced ? 'none' : 'full'));
+   924→  const [screen, setScreen] = useState<'list' | 'detail'>('list');
+   925→  const [selected, setSelected] = useState(0);
+   926→
+   927→  const { run, stop } = useRafTransition();
+   928→  const listRef = useRef<HTMLDivElement | null>(null);
+   929→  const detRef = useRef<HTMLDivElement | null>(null);
+   930→  const titleRef = useRef<HTMLDivElement | null>(null);
+   931→  const poseRef = useRef<T6RMPose>({ ...T6_RM_IDLE });
+   932→
+   933→  const applyPose = useCallback(() => {
+   934→    const p = poseRef.current;
+   935→    if (listRef.current) {
+   936→      listRef.current.style.transform = `translateX(${p.listX}%)`;
+   937→      listRef.current.style.opacity = String(p.listOp);
+   938→    }
+   939→    if (detRef.current) {
+   940→      detRef.current.style.transform = `translateX(${p.detX}%)`;
+   941→      detRef.current.style.opacity = String(p.detOp);
+   942→    }
+   943→  }, []);
+   944→
+   945→  useLayoutEffect(() => {
+   946→    applyPose();
+   947→  }, [applyPose]);
+   948→
+   949→  useEffect(
+   950→    () => () => {
+   951→      stop();
+   952→    },
+   953→    [stop]
+   954→  );
+   955→
+   956→  const clearFlash = useCallback(() => {
+   957→    const el = titleRef.current;
+   958→    if (!el) return;
+   959→    el.style.transition = 'none';
+   960→    el.style.backgroundColor = 'transparent';
+   961→  }, []);
+   962→
+   963→  // Подсветка заголовка для режима «Без движения»: рефлоу гарантирует старт перехода
+   964→  const flashTitle = useCallback(() => {
+   965→    const el = titleRef.current;
+   966→    if (!el) return;
+   967→    el.style.transition = 'none';
+   968→    el.style.backgroundColor = 'rgba(138, 136, 255, 0.45)';
+   969→    void el.offsetWidth;
+   970→    el.style.transition = 'background-color 400ms ease-out';
+   971→    el.style.backgroundColor = 'transparent';
+   972→  }, []);
+   973→
+   974→  const openDetail = () => {
+   975→    if (screen === 'detail') return;
+   976→    setScreen('detail');
+   977→    if (mode === 'none') {
+   978→      // Мгновенная смена 0 мс + подсветка заголовка 400 мс
+   979→      Object.assign(poseRef.current, T6_RM_FULL);
+   980→      applyPose();
+   981→      flashTitle();
+   982→      return;
+   983→    }
+   984→    if (mode === 'soft') {
+   985→      // Только fade 120 мс, без перемещений
+   986→      poseRef.current.detX = 0;
+   987→      applyPose();
+   988→      const from = { ...poseRef.current };
+   989→      run(
+   990→        120,
+   991→        (p) => {
+   992→          const s = poseRef.current;
+   993→          s.listOp = lerp(from.listOp, T6_RM_SOFT.listOp, p);
+   994→          s.detOp = lerp(from.detOp, T6_RM_SOFT.detOp, p);
+   995→          applyPose();
+   996→        },
+   997→        () => {
+   998→          Object.assign(poseRef.current, T6_RM_SOFT);
+   999→          applyPose();
+  1000→        },
+  1001→        easeOut
+  1002→      );
+  1003→      return;
+  1004→    }
+  1005→    // Полное движение: translate + fade 280 мс
+  1006→    const from = { ...poseRef.current };
+  1007→    run(
+  1008→      280,
+  1009→      (p) => {
+  1010→        const s = poseRef.current;
+  1011→        s.listX = lerp(from.listX, T6_RM_FULL.listX, p);
+  1012→        s.listOp = lerp(from.listOp, T6_RM_FULL.listOp, p);
+  1013→        s.detX = lerp(from.detX, T6_RM_FULL.detX, p);
+  1014→        s.detOp = lerp(from.detOp, T6_RM_FULL.detOp, p);
+  1015→        applyPose();
+  1016→      },
+  1017→      undefined,
+  1018→      easeOut
+  1019→    );
+  1020→  };
+  1021→
+  1022→  const goBack = () => {
+  1023→    if (screen === 'list') return;
+  1024→    setScreen('list');
+  1025→    if (mode === 'none') {
+  1026→      Object.assign(poseRef.current, T6_RM_IDLE);
+  1027→      applyPose();
+  1028→      clearFlash();
+  1029→      return;
+  1030→    }
+  1031→    if (mode === 'soft') {
+  1032→      const from = { ...poseRef.current };
+  1033→      run(
+  1034→        120,
+  1035→        (p) => {
+  1036→          const s = poseRef.current;
+  1037→          s.listOp = lerp(from.listOp, T6_RM_IDLE.listOp, p);
+  1038→          s.detOp = lerp(from.detOp, T6_RM_IDLE.detOp, p);
+  1039→          applyPose();
+  1040→        },
+  1041→        () => {
+  1042→          Object.assign(poseRef.current, T6_RM_IDLE);
+  1043→          applyPose();
+  1044→        },
+  1045→        easeOut
+  1046→      );
+  1047→      return;
+  1048→    }
+  1049→    const from = { ...poseRef.current };
+  1050→    run(
+  1051→      280,
+  1052→      (p) => {
+  1053→        const s = poseRef.current;
+  1054→        s.listX = lerp(from.listX, T6_RM_IDLE.listX, p);
+  1055→        s.listOp = lerp(from.listOp, T6_RM_IDLE.listOp, p);
+  1056→        s.detX = lerp(from.detX, T6_RM_IDLE.detX, p);
+  1057→        s.detOp = lerp(from.detOp, T6_RM_IDLE.detOp, p);
+  1058→        applyPose();
+  1059→      },
+  1060→      undefined,
+  1061→      easeOut
+  1062→    );
+  1063→  };
+  1064→
+  1065→  // Смена режима приводит сцену к исходному списку мгновенно
+  1066→  const changeMode = (m: T6RMMode) => {
+  1067→    setMode(m);
+  1068→    stop();
+  1069→    Object.assign(poseRef.current, T6_RM_IDLE);
+  1070→    applyPose();
+  1071→    setScreen('list');
+  1072→    clearFlash();
+  1073→  };
+  1074→
+  1075→  const item = T6_RM_ITEMS[selected];
+  1076→  const modeHint = mode === 'full' ? 'Translate + fade · 280 мс · ease-out' : mode === 'soft' ? 'Только fade · 120 мс · без перемещений' : 'Мгновенная смена · подсветка заголовка 400 мс';
+  1077→
+  1078→  return (
+  1079→    <div className="demo-card">
+  1080→      <DemoStage caption="Один переход — три режима" tall label="Один переход в трёх режимах: полное движение, сокращённое, без движения" hint={modeHint}>
+  1081→        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+  1082→          <div className="mini-screen" style={{ display: 'flex', flexDirection: 'column' }}>
+  1083→            <div className="mini-screen-header">
+  1084→              <span>Настройки</span>
+  1085→            </div>
+  1086→            <div style={{ position: 'relative', flex: 1, minHeight: 0 }}>
+  1087→              <div ref={listRef} style={{ position: 'absolute', inset: 0, background: '#1a1a22' }}>
+  1088→                <div className="mini-screen-body" style={{ gap: 12 }}>
+  1089→                  {T6_RM_ITEMS.map((it, i) => (
+  1090→                    <button
+  1091→                      key={it.title}
+  1092→                      type="button"
+  1093→                      className="mini-item"
+  1094→                      style={i === selected ? { borderColor: 'var(--stage-accent)', background: 'rgba(138, 136, 255, 0.14)' } : undefined}
+  1095→                      onClick={() => setSelected(i)}
+  1096→                    >
+  1097→                      {it.title}
+  1098→                    </button>
+  1099→                  ))}
+  1100→                  <button
+  1101→                    type="button"
+  1102→                    className="mini-item"
+  1103→                    onClick={openDetail}
+  1104→                    style={{ background: '#8a88ff', borderColor: 'transparent', color: '#14141c', fontWeight: 700, textAlign: 'center' }}
+  1105→                  >
+  1106→                    Открыть детали
+  1107→                  </button>
+  1108→                </div>
+  1109→              </div>
+  1110→              <div ref={detRef} style={{ position: 'absolute', inset: 0, background: '#1a1a22' }}>
+  1111→                <div className="mini-screen-body" style={{ gap: 12 }}>
+  1112→                  <div ref={titleRef} style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--stage-text)' }}>
+  1113→                    {item.title}
+  1114→                  </div>
+  1115→                  <div style={{ fontSize: '0.72rem', lineHeight: 1.55, color: 'var(--stage-muted)' }}>{item.lines[0]}</div>
+  1116→                  <div style={{ fontSize: '0.72rem', lineHeight: 1.55, color: 'var(--stage-muted)' }}>{item.lines[1]}</div>
+  1117→                  <button
+  1118→                    type="button"
+  1119→                    className="mini-item"
+  1120→                    style={{ width: 'auto', alignSelf: 'flex-start', padding: '7px 14px' }}
+  1121→                    onClick={goBack}
+  1122→                  >
+  1123→                    Назад
+  1124→                  </button>
+  1125→                </div>
+  1126→              </div>
+  1127→            </div>
+  1128→          </div>
+  1129→          <span className="stage-readout">Система сообщает: prefers-reduced-motion: {prefersReduced ? 'reduce' : 'no-preference'}</span>
+  1130→          <span className="stage-readout" style={{ maxWidth: 300, textAlign: 'center' }}>
+  1131→            Во всех трёх режимах сохраняется понимание состояния: что открылось и куда вернуться
+  1132→          </span>
+  1133→        </div>
+  1134→      </DemoStage>
+  1135→      <div className="demo-controls" role="group" aria-label="Параметры демо">
+  1136→        <Segmented
+  1137→          ariaLabel="Режим движения"
+  1138→          options={[
+  1139→            { value: 'full', label: 'Полное движение' },
+  1140→            { value: 'soft', label: 'Сокращённое' },
+  1141→            { value: 'none', label: 'Без движения' },
+  1142→          ]}
+  1143→          value={mode}
+  1144→          onChange={changeMode}
+  1145→        />
+  1146→        <span className="demo-note">
+  1147→          Режим по умолчанию берётся из системной настройки: при включённом prefers-reduced-motion сцена стартует в режиме «Без движения».
+  1148→        </span>
+  1149→      </div>
+  1150→    </div>
+  1151→  );
+  1152→}
+  1153→

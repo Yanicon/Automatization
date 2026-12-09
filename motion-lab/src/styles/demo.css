@@ -1,0 +1,220 @@
+/* ============================================================
+   Motion Lab — специфичные стили демонстрационных сцен
+   ============================================================ */
+
+/* Объект на сцене по умолчанию */
+.stage-box {
+  will-change: transform, opacity;
+}
+
+/* Подпись координат/значений на сцене */
+.stage-readout {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-micro);
+  color: var(--stage-muted);
+}
+
+/* Мини-карточка на тёмной сцене */
+.stage-card {
+  background: var(--stage-surface);
+  border: 1px solid var(--stage-border);
+  border-radius: var(--r-md);
+  color: var(--stage-text);
+  padding: 14px 18px;
+}
+
+/* След траектории */
+.trail-dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(138, 136, 255, 0.35);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* Линейка таймлайна кривых */
+.curve-axis {
+  stroke: rgba(255, 255, 255, 0.18);
+  stroke-width: 1;
+}
+
+.curve-grid {
+  stroke: rgba(255, 255, 255, 0.07);
+  stroke-width: 1;
+}
+
+.curve-path {
+  fill: none;
+  stroke: #8a88ff;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.curve-marker {
+  fill: #fff;
+  filter: drop-shadow(0 0 6px rgba(138, 136, 255, 0.8));
+}
+
+.curve-handle {
+  fill: rgba(255, 255, 255, 0.35);
+  stroke: #fff;
+  stroke-width: 1;
+}
+
+/* Кнопка на демо-сцене (тема 3) */
+.demo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: none;
+  border-radius: var(--r-pill);
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 15px 30px;
+  color: #fff;
+  background: #5e5ce6;
+  transition: transform 160ms var(--ease-standard), box-shadow 160ms var(--ease-standard),
+    background 160ms var(--ease-standard), opacity 160ms;
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+}
+
+.demo-btn:focus-visible {
+  outline: 3px solid rgba(138, 136, 255, 0.7);
+  outline-offset: 3px;
+}
+
+.demo-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.demo-btn .demo-spin {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  animation: spin 0.8s linear infinite;
+}
+
+/* Волна (ripple) */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: ripple 0.55s var(--ease-standard) forwards;
+}
+
+@keyframes ripple {
+  from { width: 8px; height: 8px; opacity: 0.8; }
+  to { width: 260px; height: 260px; opacity: 0; }
+}
+
+/* Инспектор состояний */
+.state-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 150px;
+}
+
+.state-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--fs-micro);
+  color: var(--stage-muted);
+}
+
+.state-row b {
+  font-weight: 600;
+  color: var(--stage-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.state-row .led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  transition: background 120ms, box-shadow 120ms;
+}
+
+.state-row .led.on {
+  background: #8a88ff;
+  box-shadow: 0 0 10px rgba(138, 136, 255, 0.9);
+}
+
+/* Мини-экран для переходов (тема 6) */
+.mini-screen {
+  width: 200px;
+  height: 340px;
+  border-radius: 22px;
+  background: #1a1a22;
+  border: 1px solid var(--stage-border);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  position: relative;
+}
+
+.mini-screen-header {
+  padding: 14px 16px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--stage-text);
+  border-bottom: 1px solid var(--stage-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mini-screen-body {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mini-item {
+  background: var(--stage-surface);
+  border: 1px solid var(--stage-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.78rem;
+  color: var(--stage-text);
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  transition: background 140ms;
+}
+
+.mini-item:hover { background: rgba(255, 255, 255, 0.1); }
+
+/* Модалка внутри сцены */
+.scene-modal-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 10, 14, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+}
+
+.scene-modal {
+  width: min(320px, 84%);
+  background: #22222c;
+  border: 1px solid var(--stage-border);
+  border-radius: 18px;
+  padding: 22px;
+  color: var(--stage-text);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+}
