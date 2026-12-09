@@ -1,14 +1,12 @@
 /* ============================================================
-   Motion Lab — контекст авторизации.
-   Сессия восстанавливается при перезагрузке страницы и при
-   повторном посещении (хранится в localStorage через адаптер).
+   Motion Lab — контекст входа.
+   Вход по никнейму, сессия восстанавливается из кеша браузера.
    ============================================================ */
 
 import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   useState,
   type ReactNode,
@@ -18,70 +16,43 @@ import type { AppUser } from '../types/course';
 
 interface AuthContextValue {
   user: AppUser | null;
-  /** Идёт восстановление сессии при загрузке */
-  initializing: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  register: (name: string, email: string, password: string) => Promise<void>;
-  logout: () => Promise<void>;
-  updateProfile: (patch: { name?: string; email?: string }) => Promise<void>;
+  /** Вход по никнейму: создаёт или восстанавливает профиль */
+  signIn: (nickname: string) => void;
+  /** Сменить никнейм текущего профиля */
+  rename: (nickname: string) => void;
+  /** Выйти: сессия забывается, прогресс остаётся привязан к никнейму */
+  signOut: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue>({
   user: null,
-  initializing: true,
-  login: async () => {},
-  register: async () => {},
-  logout: async () => {},
-  updateProfile: async () => {},
+  signIn: () => {},
+  rename: () => {},
+  signOut: () => {},
 });
 
 export const useAuth = () => useContext(AuthContext);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<AppUser | null>(null);
-  const [initializing, setInitializing] = useState(true);
+  // Синхронное восстановление сессии из кеша — вход выполняется мгновенно
+  const [user, setUser] = useState<AppUser | null>(() => authAdapter.getSession());
 
-  // Восстановление сессии при загрузке приложения
-  useEffect(() => {
-    let alive = true;
-    authAdapter
-      .getSession()
-      .then((u) => {
-        if (alive) setUser(u);
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (alive) setInitializing(false);
-      });
-    return () => {
-      alive = false;
-    };
+  const signIn = useCallback((nickname: string) => {
+    setUser(authAdapter.signIn(nickname));
   }, []);
 
-  const login = useCallback(async (email: string, password: string) => {
-    const u = await authAdapter.login(email, password);
-    setUser(u);
+  const rename = useCallback((nickname: string) => {
+    setUser(authAdapter.rename(nickname));
   }, []);
 
-  const register = useCallback(async (name: string, email: string, password: string) => {
-    const u = await authAdapter.register(name, email, password);
-    setUser(u);
-  }, []);
-
-  const logout = useCallback(async () => {
-    await authAdapter.logout();
+  const signOut = useCallback(() => {
+    authAdapter.signOut();
     setUser(null);
   }, []);
 
-  const updateProfile = useCallback(async (patch: { name?: string; email?: string }) => {
-    if (!user) throw new Error('Нет активной сессии');
-    const u = await authAdapter.updateProfile(user.id, patch);
-    setUser(u);
-  }, [user]);
-
   const value = useMemo(
-    () => ({ user, initializing, login, register, logout, updateProfile }),
-    [user, initializing, login, register, logout, updateProfile]
+    () => ({ user, signIn, rename, signOut }),
+    [user, signIn, rename, signOut]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

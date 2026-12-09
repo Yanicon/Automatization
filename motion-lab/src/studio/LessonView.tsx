@@ -1,0 +1,312 @@
+/* ============================================================
+   Motion Lab — вид урока (основная колонка).
+   Содержимое — из типизированных данных, демо — из реестра.
+   Правое меню программы рендерится рядом (Studio), поэтому
+   здесь только основной поток урока и завершение.
+   ============================================================ */
+
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import type { Lesson } from '../types/course';
+import { lessonNeighbors, topicOf } from '../data/course';
+import { useProgress } from '../progress/ProgressContext';
+import { lessonStatus } from '../progress/adapters/localProgress';
+import { Badge, Button, StatusBadge } from '../components/ui/Kit';
+import { useToast } from '../components/ui/Toast';
+import { DEMO_REGISTRY, demoTitle } from '../demos/registry';
+import { fadeUp, hoverPress, springPop, staggerChildren } from '../motion/presets';
+
+function Reveal({ open, children }: { open: boolean; children: React.ReactNode }) {
+  return (
+    <div className={`reveal${open ? ' is-open' : ''}`}>
+      <div>{children}</div>
+    </div>
+  );
+}
+
+function ExplainBlock({ title, paragraphs }: { title: string; paragraphs: string[] }) {
+  return (
+    <div className="explain-block">
+      <h3>
+        <span className="explain-num" aria-hidden="true">{title === 'Что происходит' ? '1' : '2'}</span>
+        {title}
+      </h3>
+      {paragraphs.map((p, i) => (
+        <p key={i}>{p}</p>
+      ))}
+    </div>
+  );
+}
+
+interface LessonViewProps {
+  lesson: Lesson;
+  /** Открыть другой урок (правое меню, prev/next) */
+  onOpenLesson: (id: string) => void;
+  /** Вернуться к странице уроков */
+  onBack: () => void;
+}
+
+export function LessonView({ lesson, onOpenLesson, onBack }: LessonViewProps) {
+  const { toast } = useToast();
+  const { progress, ready, setLessonCompleted, markVisited, setTaskDone, setChecklist } = useProgress();
+  const reduceMotion = useReducedMotion();
+
+  const [hintOpen, setHintOpen] = useState(false);
+  const [solutionOpen, setSolutionOpen] = useState(false);
+  const advanceTimer = useRef<number | null>(null);
+
+  const topic = topicOf(lesson.topicId);
+  const { prev, next } = useMemo(() => lessonNeighbors(lesson), [lesson]);
+  const status = lessonStatus(lesson, progress);
+  const taskProgress = progress.tasks[lesson.id];
+  const checklist = taskProgress?.checklist ?? [false, false, false];
+  const Demo = DEMO_REGISTRY[lesson.demoId];
+  const allChecked = checklist.every(Boolean);
+
+  // Фиксируем визит (после загрузки прогресса) и сбрасываем локальные раскрытия
+  useEffect(() => {
+    if (ready) markVisited(lesson.id);
+    setHintOpen(false);
+    setSolutionOpen(false);
+    return () => {
+      if (advanceTimer.current) window.clearTimeout(advanceTimer.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lesson.id, ready]);
+
+  const handleChecklist = (idx: number) => {
+    setChecklist(lesson.id, checklist.map((v, i) => (i === idx ? !v : v)));
+  };
+
+  const handleComplete = () => {
+    setLessonCompleted(lesson.id, true);
+    toast('Урок отмечен завершённым — меню справа заполнилось', 'success');
+    if (next) {
+      // Дать галочке «дозаполниться» в меню, затем открыть следующий урок
+      advanceTimer.current = window.setTimeout(() => onOpenLesson(next.id), reduceMotion ? 350 : 950);
+    }
+  };
+
+  const item = fadeUp;
+
+  return (
+    <motion.article
+      className="lesson-flow"
+      variants={staggerChildren(0.07, 0.05)}
+      initial="hidden"
+      animate="visible"
+      aria-label={lesson.title}
+    >
+      {/* Шапка урока */}
+      <motion.header className="lesson-head" variants={item}>
+        <div className="lesson-head-row">
+          <Button variant="ghost" size="sm" onClick={onBack} className="lesson-back">
+            ← Программа
+          </Button>
+          <div className="lesson-breadcrumb">
+            <Badge tone="accent">{topic.title}</Badge>
+            <Badge tone="outline">Урок {lesson.index} из 5</Badge>
+            <StatusBadge status={status} />
+          </div>
+        </div>
+        <h1 className="lesson-title">{lesson.title}</h1>
+        <p className="lesson-goal">
+          <b>Цель: </b>
+          {lesson.goal}
+        </p>
+      </motion.header>
+
+      {/* Демонстрация */}
+      <motion.section variants={item} aria-label="Интерактивная демонстрация">
+        {Demo ? <Demo /> : <div className="card card-pad">Демонстрация временно недоступна.</div>}
+      </motion.section>
+
+      {/* Параметры движения */}
+      <motion.section variants={item} className="spec-strip-wrap" aria-label="Параметры движения">
+        <p className="spec-title">Параметры движения</p>
+        <div className="spec-strip">
+          {lesson.specs.map((s, i) => (
+            <div key={i} className="spec-chip">
+              <span className="micro muted">{s.label}</span>
+              <b className="small">{s.value}</b>
+              {s.note && <span className="micro muted">{s.note}</span>}
+            </div>
+          ))}
+        </div>
+      </motion.section>
+
+      {/* Объяснение */}
+      <motion.section variants={item} className="card card-pad-lg explain-block-wrap" aria-label="Объяснение принципа">
+        <ExplainBlock title="Что происходит" paragraphs={lesson.whatHappens} />
+        <div className="explain-divider" />
+        <ExplainBlock title="Почему это работает" paragraphs={lesson.whyItWorks} />
+      </motion.section>
+
+      {/* Сравнение */}
+      {lesson.comparison && (
+        <motion.section variants={item} aria-label="Сравнение хорошего и плохого варианта">
+          <div className="compare-grid">
+            <div className="compare-card is-bad">
+              <h4><span aria-hidden="true">✕</span> {lesson.comparison.bad.title}</h4>
+              <p className="small">{lesson.comparison.bad.text}</p>
+            </div>
+            <div className="compare-card is-good">
+              <h4><span aria-hidden="true">✓</span> {lesson.comparison.good.title}</h4>
+              <p className="small">{lesson.comparison.good.text}</p>
+            </div>
+          </div>
+        </motion.section>
+      )}
+
+      {/* Задание */}
+      <motion.section variants={item} className="task-panel" aria-label="Практическое задание">
+        <div className="task-head">
+          <div className="stack gap-2">
+            <Badge tone={taskProgress?.done ? 'success' : 'accent'}>
+              {taskProgress?.done ? '✓ Задание выполнено' : 'Попробуй повторить'}
+            </Badge>
+            <h2>Домашнее задание</h2>
+          </div>
+          {taskProgress?.done && (
+            <Button variant="secondary" size="sm" onClick={() => setTaskDone(lesson.id, false)}>
+              Снять отметку
+            </Button>
+          )}
+        </div>
+        <div className="task-body">
+          <p className="task-goal">{lesson.task.goal}</p>
+
+          <div>
+            <p className="spec-title">Условия и ограничения</p>
+            <ul className="stack gap-2 small task-list">
+              {lesson.task.conditions.map((c, i) => (
+                <li key={i}>
+                  <span className="explain-num task-num" aria-hidden="true">{i + 1}</span>
+                  <span>{c}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <p className="spec-title">Критерии самопроверки</p>
+            <ul className="stack gap-2 small task-list">
+              {lesson.task.criteria.map((c, i) => (
+                <li key={i}>
+                  <span className="task-diamond" aria-hidden="true">◆</span>
+                  <span>{c}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="task-actions">
+            <Button variant="secondary" size="sm" onClick={() => setHintOpen((v) => !v)} aria-expanded={hintOpen}>
+              {hintOpen ? 'Скрыть подсказку' : 'Показать подсказку'}
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => setSolutionOpen((v) => !v)} aria-expanded={solutionOpen}>
+              {solutionOpen ? 'Скрыть пример решения' : 'Показать пример решения'}
+            </Button>
+          </div>
+
+          <Reveal open={hintOpen}>
+            <div className="card card-pad note-card is-warning">
+              <b className="small">Подсказка</b>
+              <p className="small">{lesson.task.hint}</p>
+            </div>
+          </Reveal>
+
+          <Reveal open={solutionOpen}>
+            <div className="card card-pad note-card is-success">
+              <b className="small">Эталонный вариант</b>
+              <p className="small">{lesson.task.example}</p>
+            </div>
+          </Reveal>
+
+          <div>
+            <p className="spec-title">Чек-лист «Я повторил»</p>
+            <div className="stack gap-1">
+              {lesson.task.checklist.map((label, i) => (
+                <label key={i} className="check-item">
+                  <input type="checkbox" checked={checklist[i] ?? false} onChange={() => handleChecklist(i)} />
+                  <span>{label}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <div className="task-complete-row">
+            {taskProgress?.done ? (
+              <span className="badge badge-success">Задание отмечено выполненным</span>
+            ) : (
+              <Button
+                onClick={() => setTaskDone(lesson.id, true)}
+                variant={allChecked ? 'primary' : 'secondary'}
+                title={allChecked ? 'Отметить задание выполненным' : 'Чек-лист поможет убедиться, что всё готово'}
+              >
+                Отметить задание выполненным
+              </Button>
+            )}
+          </div>
+        </div>
+      </motion.section>
+
+      {/* Завершение урока */}
+      <motion.section variants={item} className="complete-card" aria-label="Завершение урока">
+        <motion.span
+          className={`complete-dot${status === 'completed' ? ' is-done' : ''}`}
+          animate={status === 'completed' ? { scale: [1, 1.25, 1] } : {}}
+          transition={springPop}
+          aria-hidden="true"
+        >
+          {status === 'completed' ? '✓' : ''}
+        </motion.span>
+        <div className="complete-text">
+          {status === 'completed' ? (
+            <>
+              <b>Урок завершён</b>
+              <p className="small muted">Можно перечитать материал или отменить отметку.</p>
+            </>
+          ) : (
+            <>
+              <b>Демо изучено, задание разобрано?</b>
+              <p className="small muted">Отметьте урок — галочка появится в меню программы справа.</p>
+            </>
+          )}
+        </div>
+        {status === 'completed' ? (
+          <Button variant="secondary" size="sm" onClick={() => setLessonCompleted(lesson.id, false)}>
+            Отменить завершение
+          </Button>
+        ) : (
+          <Button onClick={handleComplete}>Отметить урок завершённым</Button>
+        )}
+      </motion.section>
+
+      {/* Навигация между уроками */}
+      <motion.nav variants={item} className="lesson-nav-row" aria-label="Переход между уроками">
+        {prev ? (
+          <button type="button" className="lesson-nav-card is-prev" onClick={() => onOpenLesson(prev.id)}>
+            <span className="micro muted">← Предыдущий · № {prev.globalNumber}</span>
+            <span className="small">{prev.title}</span>
+          </button>
+        ) : (
+          <span className="lesson-nav-spacer" />
+        )}
+        {next ? (
+          <button type="button" className="lesson-nav-card is-next" onClick={() => onOpenLesson(next.id)}>
+            <span className="micro muted">Следующий · № {next.globalNumber} →</span>
+            <span className="small">{next.title}</span>
+          </button>
+        ) : (
+          <button type="button" className="lesson-nav-card is-next" onClick={onBack}>
+            <span className="micro muted">Курс пройден →</span>
+            <span className="small">К странице уроков</span>
+          </button>
+        )}
+      </motion.nav>
+
+      <p className="lesson-demo-note micro muted">Демо урока: {demoTitle(lesson.demoId)}</p>
+    </motion.article>
+  );
+}

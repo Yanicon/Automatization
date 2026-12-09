@@ -68,11 +68,6 @@ export interface Topic {
 
 /* ---------- Прогресс ---------- */
 
-export interface LessonProgress {
-  completed: boolean;
-  lastVisitedAt?: number;
-}
-
 export interface TaskProgress {
   done: boolean;
   checklist: boolean[];
@@ -88,8 +83,8 @@ export interface UserProgress {
 
 export interface AppUser {
   id: string;
+  /** Никнейм — единственный способ входа в демо-режиме */
   name: string;
-  email: string;
   createdAt: number;
 }
 

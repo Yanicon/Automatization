@@ -3,6 +3,7 @@
    ============================================================ */
 
 import {
+  forwardRef,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
   type ReactNode,
@@ -44,7 +45,10 @@ export interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   success?: string | null;
 }
 
-export function Field({ label, error, hint, success, id, ...rest }: FieldProps) {
+export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
+  { label, error, hint, success, id, ...rest },
+  ref
+) {
   const inputId = id ?? `f-${label.replace(/\s+/g, '-').toLowerCase()}`;
   const msg = error ? (
     <span className="field-message is-error" role="alert">{error}</span>
@@ -58,11 +62,11 @@ export function Field({ label, error, hint, success, id, ...rest }: FieldProps) 
   return (
     <div className={`field${error ? ' field-error' : ''}`}>
       <label className="field-label" htmlFor={inputId}>{label}</label>
-      <input id={inputId} className="field-input" aria-invalid={!!error || undefined} {...rest} />
+      <input ref={ref} id={inputId} className="field-input" aria-invalid={!!error || undefined} {...rest} />
       {msg}
     </div>
   );
-}
+});
 
 /* ---------- Карточка ---------- */
 
