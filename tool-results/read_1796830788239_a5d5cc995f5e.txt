@@ -1,0 +1,1358 @@
+     1→/* ============================================================
+     2→   Motion Lab — стили студии.
+     3→   Эстетика: Apple.com (product-page style).
+     4→
+     5→   Правила:
+     6→   - белый фон, секционный серый #f5f5f7, hairline вместо рамок;
+     7→   - один акцент — системный синий #0071e3;
+     8→   - мягкие радиусы 12/18 и деликатные тени;
+     9→   - крупные плотные заголовки с отрицательным трекингом;
+    10→   - шапка — стеклянная плашка Apple nav с блюром;
+    11→   - тёмные демо-сцены — «Pro-секции» на чёрном;
+    12→   - движение живёт в framer-motion, CSS — только hover/focus.
+    13→   ============================================================ */
+    14→
+    15→/* ---------- Каркас ---------- */
+    16→
+    17→.app-frame,
+    18→#root {
+    19→  min-height: 100vh;
+    20→}
+    21→
+    22→.wordmark {
+    23→  font-weight: 700;
+    24→  font-size: 1.05rem;
+    25→  letter-spacing: -0.01em;
+    26→  color: var(--text);
+    27→  white-space: nowrap;
+    28→}
+    29→
+    30→.wordmark b {
+    31→  font-weight: 700;
+    32→  color: var(--accent);
+    33→}
+    34→
+    35→/* ---------- Экран входа (Gate) ---------- */
+    36→
+    37→.gate {
+    38→  flex: 1;
+    39→  display: flex;
+    40→  flex-direction: column;
+    41→  justify-content: center;
+    42→  padding: var(--sp-8) clamp(20px, 4vw, 48px) var(--sp-6);
+    43→  position: relative;
+    44→  background:
+    45→    radial-gradient(1100px 520px at 50% -8%, rgba(0, 113, 227, 0.07), transparent 65%),
+    46→    var(--bg);
+    47→}
+    48→
+    49→.gate-card {
+    50→  position: relative;
+    51→  width: min(460px, 100%);
+    52→  margin: 0 auto;
+    53→  background: var(--surface);
+    54→  border: 1px solid var(--hairline);
+    55→  border-radius: var(--r-xl);
+    56→  box-shadow: var(--shadow-lg);
+    57→  padding: var(--sp-7) var(--sp-6) var(--sp-6);
+    58→  text-align: left;
+    59→}
+    60→
+    61→.gate-logo {
+    62→  display: flex;
+    63→  align-items: center;
+    64→  gap: 12px;
+    65→  margin-bottom: var(--sp-5);
+    66→}
+    67→
+    68→.gate-title {
+    69→  font-weight: 700;
+    70→  font-size: var(--fs-h1);
+    71→  letter-spacing: var(--track-tight);
+    72→  line-height: 1.05;
+    73→}
+    74→
+    75→.gate-title b {
+    76→  color: var(--accent);
+    77→}
+    78→
+    79→.gate-lead {
+    80→  margin-top: var(--sp-3);
+    81→  color: var(--text-secondary);
+    82→  font-size: var(--fs-body);
+    83→  line-height: 1.5;
+    84→  max-width: 44ch;
+    85→}
+    86→
+    87→.gate-form {
+    88→  margin-top: var(--sp-6);
+    89→  text-align: left;
+    90→}
+    91→
+    92→.gate-form .field {
+    93→  margin-bottom: var(--sp-4);
+    94→}
+    95→
+    96→.gate-submit {
+    97→  display: block;
+    98→}
+    99→
+   100→.gate-btn {
+   101→  width: 100%;
+   102→}
+   103→
+   104→.gate-points {
+   105→  list-style: none;
+   106→  margin-top: var(--sp-6);
+   107→  padding-top: var(--sp-4);
+   108→  border-top: 1px solid var(--hairline);
+   109→  display: flex;
+   110→  flex-direction: column;
+   111→  gap: var(--sp-2);
+   112→}
+   113→
+   114→.gate-points li {
+   115→  font-size: var(--fs-small);
+   116→  color: var(--text-tertiary);
+   117→  display: flex;
+   118→  align-items: center;
+   119→  gap: 10px;
+   120→}
+   121→
+   122→.gate-points li::before {
+   123→  content: '';
+   124→  width: 6px;
+   125→  height: 6px;
+   126→  border-radius: 50%;
+   127→  background: var(--accent);
+   128→  flex-shrink: 0;
+   129→}
+   130→
+   131→.gate-footnote {
+   132→  position: relative;
+   133→  width: min(460px, 100%);
+   134→  margin: var(--sp-4) auto 0;
+   135→  font-size: var(--fs-micro);
+   136→  color: var(--text-tertiary);
+   137→  text-align: center;
+   138→}
+   139→
+   140→/* ---------- Шапка студии: стеклянная nav Apple ---------- */
+   141→
+   142→.studio {
+   143→  flex: 1;
+   144→  display: flex;
+   145→  flex-direction: column;
+   146→  min-height: 100vh;
+   147→}
+   148→
+   149→.topbar {
+   150→  position: sticky;
+   151→  top: 0;
+   152→  z-index: 40;
+   153→  background: rgba(251, 251, 253, 0.78);
+   154→  backdrop-filter: saturate(180%) blur(20px);
+   155→  -webkit-backdrop-filter: saturate(180%) blur(20px);
+   156→  border-bottom: 1px solid var(--hairline);
+   157→}
+   158→
+   159→.topbar-inner {
+   160→  max-width: var(--container);
+   161→  margin: 0 auto;
+   162→  padding: 0 clamp(20px, 4vw, 48px);
+   163→  height: var(--topbar-h);
+   164→  display: flex;
+   165→  align-items: center;
+   166→  justify-content: space-between;
+   167→  gap: var(--sp-4);
+   168→}
+   169→
+   170→.topbar-logo {
+   171→  display: flex;
+   172→  align-items: center;
+   173→  gap: 10px;
+   174→  background: none;
+   175→  border: none;
+   176→  padding: 6px 8px;
+   177→  margin-left: -8px;
+   178→  border-radius: var(--r-md);
+   179→  transition: background var(--t-fast);
+   180→}
+   181→
+   182→.topbar-logo:hover {
+   183→  background: rgba(0, 0, 0, 0.045);
+   184→}
+   185→
+   186→.topbar-side {
+   187→  display: flex;
+   188→  align-items: center;
+   189→  gap: var(--sp-4);
+   190→}
+   191→
+   192→/* Мини-прогресс в шапке */
+   193→.topbar-progress {
+   194→  display: flex;
+   195→  align-items: center;
+   196→  gap: 10px;
+   197→  background: rgba(255, 255, 255, 0.6);
+   198→  border: 1px solid var(--hairline);
+   199→  border-radius: var(--r-pill);
+   200→  padding: 8px 14px;
+   201→}
+   202→
+   203→.topbar-progress-num {
+   204→  font-size: 0.78rem;
+   205→  color: var(--text-tertiary);
+   206→  white-space: nowrap;
+   207→  font-variant-numeric: tabular-nums;
+   208→}
+   209→
+   210→.topbar-progress-num b {
+   211→  color: var(--text);
+   212→  font-weight: 600;
+   213→}
+   214→
+   215→.topbar-track {
+   216→  width: 64px;
+   217→  height: 4px;
+   218→  border-radius: var(--r-pill);
+   219→  background: var(--range-track);
+   220→  overflow: hidden;
+   221→}
+   222→
+   223→.topbar-fill {
+   224→  display: block;
+   225→  height: 100%;
+   226→  border-radius: var(--r-pill);
+   227→  background: var(--accent);
+   228→  transition: width var(--t-slow) var(--ease-standard);
+   229→}
+   230→
+   231→/* Пользователь */
+   232→.user-zone {
+   233→  position: relative;
+   234→}
+   235→
+   236→.user-chip {
+   237→  display: flex;
+   238→  align-items: center;
+   239→  gap: 10px;
+   240→  background: var(--surface);
+   241→  border: 1px solid var(--hairline);
+   242→  border-radius: var(--r-pill);
+   243→  padding: 5px 14px 5px 6px;
+   244→  max-width: 220px;
+   245→  box-shadow: var(--shadow-sm);
+   246→  transition: box-shadow var(--t-fast), border-color var(--t-fast);
+   247→}
+   248→
+   249→.user-chip:hover {
+   250→  box-shadow: var(--shadow-md);
+   251→}
+   252→
+   253→.avatar {
+   254→  width: 30px;
+   255→  height: 30px;
+   256→  border-radius: 50%;
+   257→  background: var(--accent);
+   258→  color: #fff;
+   259→  font-size: 0.72rem;
+   260→  font-weight: 600;
+   261→  display: inline-flex;
+   262→  align-items: center;
+   263→  justify-content: center;
+   264→  flex-shrink: 0;
+   265→}
+   266→
+   267→.user-chip-name {
+   268→  font-size: var(--fs-small);
+   269→  font-weight: 600;
+   270→  white-space: nowrap;
+   271→  overflow: hidden;
+   272→  text-overflow: ellipsis;
+   273→}
+   274→
+   275→.user-chip-caret {
+   276→  font-size: 0.6rem;
+   277→  color: var(--text-tertiary);
+   278→  transition: transform var(--t-fast) var(--ease-standard);
+   279→}
+   280→
+   281→.user-chip-caret.is-open {
+   282→  transform: rotate(180deg);
+   283→}
+   284→
+   285→.user-menu {
+   286→  position: absolute;
+   287→  top: calc(100% + 8px);
+   288→  right: 0;
+   289→  min-width: 210px;
+   290→  background: rgba(255, 255, 255, 0.92);
+   291→  backdrop-filter: saturate(180%) blur(20px);
+   292→  -webkit-backdrop-filter: saturate(180%) blur(20px);
+   293→  border: 1px solid var(--hairline);
+   294→  border-radius: var(--r-md);
+   295→  box-shadow: var(--shadow-lg);
+   296→  padding: 6px;
+   297→  transform-origin: top right;
+   298→}
+   299→
+   300→.user-menu-name {
+   301→  padding: 8px 12px 6px;
+   302→  border-bottom: 1px solid var(--hairline);
+   303→  margin-bottom: 4px;
+   304→}
+   305→
+   306→.user-menu-item {
+   307→  display: block;
+   308→  width: 100%;
+   309→  text-align: left;
+   310→  background: none;
+   311→  border: none;
+   312→  border-radius: var(--r-sm);
+   313→  padding: 9px 12px;
+   314→  font-size: var(--fs-small);
+   315→  color: var(--text);
+   316→  transition: background var(--t-fast);
+   317→}
+   318→
+   319→.user-menu-item:hover {
+   320→  background: var(--bg-alt);
+   321→}
+   322→
+   323→.user-menu-item.is-danger:hover {
+   324→  background: var(--error-soft);
+   325→  color: var(--error);
+   326→}
+   327→
+   328→/* ---------- Основная область ---------- */
+   329→
+   330→.studio-main {
+   331→  flex: 1;
+   332→  width: 100%;
+   333→  max-width: var(--container);
+   334→  margin: 0 auto;
+   335→  padding: var(--sp-7) clamp(20px, 4vw, 48px) var(--sp-9);
+   336→}
+   337→
+   338→/* ---------- Hero страницы уроков ---------- */
+   339→
+   340→.hero {
+   341→  padding: 0 0 var(--sp-8);
+   342→}
+   343→
+   344→.hero-overline {
+   345→  font-size: var(--fs-micro);
+   346→  font-weight: 700;
+   347→  letter-spacing: 0.08em;
+   348→  text-transform: uppercase;
+   349→  color: var(--accent);
+   350→}
+   351→
+   352→.hero-title {
+   353→  font-weight: 700;
+   354→  font-size: var(--fs-hero);
+   355→  line-height: 1.05;
+   356→  letter-spacing: var(--track-tight);
+   357→  margin-top: var(--sp-4);
+   358→  max-width: 24ch;
+   359→}
+   360→
+   361→.hero-lead {
+   362→  margin-top: var(--sp-4);
+   363→  color: var(--text-secondary);
+   364→  font-size: clamp(1.15rem, 1.6vw, 1.35rem);
+   365→  line-height: 1.4;
+   366→  max-width: 58ch;
+   367→}
+   368→
+   369→/* Панель прогресса: мягкая секция на #f5f5f7 */
+   370→.hero-panel {
+   371→  margin-top: var(--sp-7);
+   372→  background: var(--bg-alt);
+   373→  border-radius: var(--r-lg);
+   374→  padding: var(--sp-5) var(--sp-6);
+   375→  display: flex;
+   376→  align-items: center;
+   377→  justify-content: space-between;
+   378→  gap: var(--sp-6);
+   379→  flex-wrap: wrap;
+   380→}
+   381→
+   382→.hero-meter {
+   383→  display: flex;
+   384→  align-items: center;
+   385→  gap: var(--sp-5);
+   386→  min-width: 280px;
+   387→}
+   388→
+   389→.hero-meter-num {
+   390→  font-weight: 700;
+   391→  font-size: clamp(2.8rem, 5vw, 3.8rem);
+   392→  line-height: 1;
+   393→  letter-spacing: -0.03em;
+   394→  font-variant-numeric: tabular-nums;
+   395→  color: var(--text);
+   396→  white-space: nowrap;
+   397→}
+   398→
+   399→.hero-meter-num .hero-meter-denom {
+   400→  color: var(--text-tertiary);
+   401→  font-size: 0.5em;
+   402→  font-weight: 600;
+   403→  margin-left: 2px;
+   404→}
+   405→
+   406→.hero-meter-text {
+   407→  max-width: 30ch;
+   408→}
+   409→
+   410→.hero-meter-text b {
+   411→  font-size: var(--fs-h3);
+   412→  letter-spacing: var(--track-tight);
+   413→  display: block;
+   414→}
+   415→
+   416→.hero-meter-text p {
+   417→  margin-top: 4px;
+   418→}
+   419→
+   420→.hero-meter-bar {
+   421→  width: 100%;
+   422→  height: 6px;
+   423→  border-radius: var(--r-pill);
+   424→  background: var(--range-track);
+   425→  overflow: hidden;
+   426→  flex: 1 1 180px;
+   427→  max-width: 220px;
+   428→}
+   429→
+   430→.hero-meter-fill {
+   431→  display: block;
+   432→  height: 100%;
+   433→  border-radius: var(--r-pill);
+   434→  background: var(--accent);
+   435→  transition: width var(--t-slow) var(--ease-standard);
+   436→}
+   437→
+   438→.hero-panel .btn {
+   439→  flex-shrink: 0;
+   440→}
+   441→
+   442→/* ---------- Программа ---------- */
+   443→
+   444→.program-head {
+   445→  display: flex;
+   446→  align-items: baseline;
+   447→  gap: var(--sp-4);
+   448→  padding-bottom: var(--sp-4);
+   449→}
+   450→
+   451→.program-head h2 {
+   452→  font-weight: 700;
+   453→  font-size: var(--fs-h2);
+   454→  letter-spacing: var(--track-tight);
+   455→}
+   456→
+   457→.program-list {
+   458→  display: flex;
+   459→  flex-direction: column;
+   460→  gap: var(--sp-5);
+   461→}
+   462→
+   463→.topic {
+   464→  background: var(--surface);
+   465→  border: 1px solid var(--hairline);
+   466→  border-radius: var(--r-lg);
+   467→  overflow: hidden;
+   468→  box-shadow: var(--shadow-sm);
+   469→}
+   470→
+   471→.topic-head {
+   472→  display: grid;
+   473→  grid-template-columns: 132px 1fr auto;
+   474→  gap: var(--sp-5);
+   475→  padding: var(--sp-5) var(--sp-6);
+   476→  border-bottom: 1px solid var(--hairline);
+   477→  align-items: center;
+   478→}
+   479→
+   480→.topic-visual {
+   481→  width: 132px;
+   482→  height: 88px;
+   483→  border-radius: var(--r-md);
+   484→  overflow: hidden;
+   485→  position: relative;
+   486→  flex-shrink: 0;
+   487→  background: var(--stage-bg);
+   488→}
+   489→
+   490→.topic-visual .topic-preview {
+   491→  height: 100%;
+   492→  background: transparent !important;
+   493→  background-image: none !important;
+   494→  display: flex;
+   495→  align-items: center;
+   496→  justify-content: center;
+   497→}
+   498→
+   499→.topic-eyebrow {
+   500→  font-size: var(--fs-micro);
+   501→  font-weight: 700;
+   502→  letter-spacing: 0.06em;
+   503→  text-transform: uppercase;
+   504→  color: var(--text-tertiary);
+   505→}
+   506→
+   507→.topic-title {
+   508→  font-size: var(--fs-h3);
+   509→  letter-spacing: var(--track-tight);
+   510→  margin-top: 4px;
+   511→}
+   512→
+   513→.topic-desc {
+   514→  margin-top: 6px;
+   515→  color: var(--text-secondary);
+   516→  max-width: 52ch;
+   517→}
+   518→
+   519→.topic-progress {
+   520→  text-align: right;
+   521→  display: flex;
+   522→  flex-direction: column;
+   523→  gap: 2px;
+   524→  min-width: 96px;
+   525→  align-items: flex-end;
+   526→}
+   527→
+   528→.topic-progress b {
+   529→  font-weight: 700;
+   530→  font-size: 1.05rem;
+   531→  font-variant-numeric: tabular-nums;
+   532→}
+   533→
+   534→.topic-progress .micro {
+   535→  letter-spacing: 0.04em;
+   536→  text-transform: uppercase;
+   537→  font-weight: 600;
+   538→}
+   539→
+   540→.topic-track {
+   541→  margin-top: 6px;
+   542→  height: 5px;
+   543→  width: 96px;
+   544→  border-radius: var(--r-pill);
+   545→  background: var(--range-track);
+   546→  overflow: hidden;
+   547→}
+   548→
+   549→.topic-fill {
+   550→  display: block;
+   551→  height: 100%;
+   552→  border-radius: var(--r-pill);
+   553→  background: var(--accent);
+   554→  transition: width var(--t-slow) var(--ease-standard);
+   555→}
+   556→
+   557→/* Строки уроков */
+   558→.topic-lessons {
+   559→  list-style: none;
+   560→  padding: var(--sp-2);
+   561→  display: flex;
+   562→  flex-direction: column;
+   563→}
+   564→
+   565→.lesson-row {
+   566→  display: grid;
+   567→  grid-template-columns: auto 1fr auto auto;
+   568→  align-items: center;
+   569→  gap: var(--sp-4);
+   570→  width: 100%;
+   571→  text-align: left;
+   572→  background: none;
+   573→  border: none;
+   574→  border-radius: var(--r-md);
+   575→  padding: 13px var(--sp-4);
+   576→  color: var(--text);
+   577→  transition: background var(--t-fast) var(--ease-standard);
+   578→}
+   579→
+   580→.lesson-row:hover {
+   581→  background: var(--bg-alt);
+   582→  text-decoration: none;
+   583→}
+   584→
+   585→.lesson-row-num {
+   586→  font-weight: 600;
+   587→  font-size: 0.8rem;
+   588→  color: var(--text-tertiary);
+   589→  font-variant-numeric: tabular-nums;
+   590→  width: 34px;
+   591→  flex-shrink: 0;
+   592→}
+   593→
+   594→.lesson-row-main {
+   595→  display: flex;
+   596→  flex-direction: column;
+   597→  gap: 2px;
+   598→  min-width: 0;
+   599→}
+   600→
+   601→.lesson-row-title {
+   602→  font-weight: 600;
+   603→  font-size: var(--fs-body);
+   604→  letter-spacing: -0.005em;
+   605→}
+   606→
+   607→.lesson-row-goal {
+   608→  font-size: var(--fs-small);
+   609→  color: var(--text-secondary);
+   610→  white-space: nowrap;
+   611→  overflow: hidden;
+   612→  text-overflow: ellipsis;
+   613→}
+   614→
+   615→.lesson-row.is-done .lesson-row-title {
+   616→  color: var(--text-secondary);
+   617→}
+   618→
+   619→.row-dot {
+   620→  width: 20px;
+   621→  height: 20px;
+   622→  border-radius: 50%;
+   623→  border: 1.5px solid var(--border-strong);
+   624→  background: var(--surface);
+   625→  display: inline-flex;
+   626→  align-items: center;
+   627→  justify-content: center;
+   628→  flex-shrink: 0;
+   629→  transition: background var(--t-fast), border-color var(--t-fast);
+   630→}
+   631→
+   632→.row-dot.is-visited {
+   633→  border-color: var(--accent);
+   634→  background: var(--accent-soft);
+   635→}
+   636→
+   637→.row-dot.is-done {
+   638→  border-color: var(--success);
+   639→  background: var(--success);
+   640→}
+   641→
+   642→.row-dot svg {
+   643→  width: 12px;
+   644→  height: 12px;
+   645→}
+   646→
+   647→.lesson-row-meta {
+   648→  font-size: 0.72rem;
+   649→  font-weight: 600;
+   650→  width: 72px;
+   651→  text-align: right;
+   652→  flex-shrink: 0;
+   653→  color: var(--text-tertiary);
+   654→  text-transform: uppercase;
+   655→  letter-spacing: 0.04em;
+   656→}
+   657→
+   658→/* ---------- Урок: сетка с МЕНЮ СЛЕВА ---------- */
+   659→
+   660→/* Meta-column pattern: 320px колонка программы + контент.
+   661→   Меню слева, контент справа — по требованиям макета. */
+   662→.lesson-grid {
+   663→  display: grid;
+   664→  grid-template-columns: 320px minmax(0, 1fr);
+   665→  gap: clamp(32px, 4vw, 56px);
+   666→  align-items: start;
+   667→}
+   668→
+   669→.lesson-flow {
+   670→  display: flex;
+   671→  flex-direction: column;
+   672→  gap: var(--sp-5);
+   673→  min-width: 0;
+   674→}
+   675→
+   676→.lesson-head-row {
+   677→  display: flex;
+   678→  align-items: center;
+   679→  justify-content: space-between;
+   680→  gap: var(--sp-3);
+   681→  flex-wrap: wrap;
+   682→}
+   683→
+   684→.lesson-back {
+   685→  flex-shrink: 0;
+   686→}
+   687→
+   688→.lesson-breadcrumb {
+   689→  display: flex;
+   690→  align-items: center;
+   691→  gap: 8px;
+   692→  flex-wrap: wrap;
+   693→}
+   694→
+   695→.lesson-title {
+   696→  font-weight: 700;
+   697→  font-size: var(--fs-h1);
+   698→  letter-spacing: var(--track-tight);
+   699→  line-height: 1.1;
+   700→  margin-top: var(--sp-3);
+   701→}
+   702→
+   703→.lesson-goal {
+   704→  margin-top: var(--sp-2);
+   705→  color: var(--text-secondary);
+   706→  max-width: 62ch;
+   707→}
+   708→
+   709→.lesson-goal b {
+   710→  color: var(--text);
+   711→}
+   712→
+   713→/* Параметры движения: лента значений */
+   714→.spec-strip-wrap .spec-title {
+   715→  margin-bottom: var(--sp-2);
+   716→}
+   717→
+   718→.spec-strip {
+   719→  display: grid;
+   720→  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+   721→  gap: var(--sp-2);
+   722→}
+   723→
+   724→.spec-chip {
+   725→  background: var(--bg-alt);
+   726→  border-radius: var(--r-md);
+   727→  padding: 12px 14px;
+   728→  display: flex;
+   729→  flex-direction: column;
+   730→  gap: 3px;
+   731→}
+   732→
+   733→.spec-chip .micro {
+   734→  font-size: 0.68rem;
+   735→  font-weight: 700;
+   736→  letter-spacing: 0.06em;
+   737→  text-transform: uppercase;
+   738→  color: var(--text-tertiary);
+   739→}
+   740→
+   741→.spec-chip b {
+   742→  font-variant-numeric: tabular-nums;
+   743→  font-weight: 700;
+   744→  font-size: 0.92rem;
+   745→}
+   746→
+   747→.spec-chip .micro.muted-note {
+   748→  font-weight: 500;
+   749→  letter-spacing: 0;
+   750→  text-transform: none;
+   751→  color: var(--text-tertiary);
+   752→}
+   753→
+   754→.explain-divider {
+   755→  height: 1px;
+   756→  background: var(--hairline);
+   757→  margin: var(--sp-5) 0;
+   758→}
+   759→
+   760→/* Задание */
+   761→.task-panel .task-body p,
+   762→.task-list {
+   763→  color: var(--text-secondary);
+   764→}
+   765→
+   766→.task-list {
+   767→  list-style: none;
+   768→}
+   769→
+   770→.task-list li {
+   771→  display: flex;
+   772→  gap: 10px;
+   773→  align-items: flex-start;
+   774→}
+   775→
+   776→.task-num {
+   777→  width: 24px;
+   778→  height: 24px;
+   779→  font-size: 0.68rem;
+   780→  flex-shrink: 0;
+   781→}
+   782→
+   783→.task-diamond {
+   784→  color: var(--accent);
+   785→  font-size: 0.7rem;
+   786→  line-height: 1.7;
+   787→  flex-shrink: 0;
+   788→}
+   789→
+   790→.task-actions {
+   791→  display: flex;
+   792→  gap: 10px;
+   793→  flex-wrap: wrap;
+   794→}
+   795→
+   796→.task-complete-row {
+   797→  display: flex;
+   798→  gap: 12px;
+   799→  flex-wrap: wrap;
+   800→  align-items: center;
+   801→}
+   802→
+   803→.note-card p {
+   804→  margin-top: 6px;
+   805→}
+   806→
+   807→.note-card {
+   808→  border-radius: var(--r-md);
+   809→}
+   810→
+   811→.note-card.is-warning {
+   812→  background: var(--warning-soft);
+   813→  border: 1px solid rgba(255, 159, 10, 0.35);
+   814→}
+   815→
+   816→.note-card.is-success {
+   817→  background: var(--success-soft);
+   818→  border: 1px solid rgba(52, 199, 89, 0.35);
+   819→}
+   820→
+   821→/* Карточка завершения: вопрос + кнопка, без чекбокса */
+   822→.complete-card {
+   823→  display: flex;
+   824→  align-items: center;
+   825→  gap: var(--sp-4);
+   826→  background: var(--bg-alt);
+   827→  border: 1px solid transparent;
+   828→  border-radius: var(--r-lg);
+   829→  padding: var(--sp-4) var(--sp-5);
+   830→  flex-wrap: wrap;
+   831→}
+   832→
+   833→.complete-text {
+   834→  flex: 1;
+   835→  min-width: 200px;
+   836→}
+   837→
+   838→.complete-text p {
+   839→  margin-top: 2px;
+   840→}
+   841→
+   842→/* Навигация между уроками */
+   843→.lesson-nav-row {
+   844→  display: flex;
+   845→  gap: var(--sp-3);
+   846→}
+   847→
+   848→.lesson-nav-spacer {
+   849→  flex: 1;
+   850→}
+   851→
+   852→.lesson-nav-card {
+   853→  flex: 1;
+   854→  display: flex;
+   855→  flex-direction: column;
+   856→  gap: 6px;
+   857→  background: var(--surface);
+   858→  border: 1px solid var(--hairline);
+   859→  border-radius: var(--r-md);
+   860→  padding: var(--sp-4) var(--sp-5);
+   861→  text-align: left;
+   862→  box-shadow: var(--shadow-sm);
+   863→  transition: box-shadow var(--t-fast) var(--ease-standard),
+   864→    border-color var(--t-fast) var(--ease-standard),
+   865→    background var(--t-fast) var(--ease-standard);
+   866→}
+   867→
+   868→.lesson-nav-card .micro {
+   869→  font-weight: 600;
+   870→  letter-spacing: 0.04em;
+   871→  text-transform: uppercase;
+   872→  color: var(--text-tertiary);
+   873→}
+   874→
+   875→.lesson-nav-card:hover {
+   876→  box-shadow: var(--shadow-md);
+   877→  border-color: rgba(0, 113, 227, 0.4);
+   878→}
+   879→
+   880→.lesson-nav-card:hover .micro {
+   881→  color: var(--accent);
+   882→}
+   883→
+   884→.lesson-nav-card.is-next {
+   885→  align-items: flex-end;
+   886→  text-align: right;
+   887→}
+   888→
+   889→.lesson-nav-card .small {
+   890→  font-weight: 600;
+   891→}
+   892→
+   893→.lesson-demo-note {
+   894→  text-align: left;
+   895→}
+   896→
+   897→/* ---------- Левое меню программы (Outline, аккордеон) ---------- */
+   898→
+   899→.lesson-aside {
+   900→  position: sticky;
+   901→  top: calc(var(--topbar-h) + var(--sp-5));
+   902→}
+   903→
+   904→.outline {
+   905→  background: rgba(255, 255, 255, 0.9);
+   906→  backdrop-filter: saturate(180%) blur(20px);
+   907→  -webkit-backdrop-filter: saturate(180%) blur(20px);
+   908→  border: 1px solid var(--hairline);
+   909→  border-radius: var(--r-lg);
+   910→  overflow: hidden;
+   911→  max-height: calc(100vh - var(--topbar-h) - var(--sp-7));
+   912→  display: flex;
+   913→  flex-direction: column;
+   914→  box-shadow: var(--shadow-md);
+   915→}
+   916→
+   917→.outline-head {
+   918→  padding: var(--sp-4);
+   919→  border-bottom: 1px solid var(--hairline);
+   920→  flex-shrink: 0;
+   921→}
+   922→
+   923→.outline-head-row {
+   924→  display: flex;
+   925→  align-items: center;
+   926→  justify-content: space-between;
+   927→  gap: var(--sp-2);
+   928→}
+   929→
+   930→.outline-title {
+   931→  font-weight: 700;
+   932→  font-size: 0.8rem;
+   933→  letter-spacing: 0.02em;
+   934→}
+   935→
+   936→.outline-close {
+   937→  display: none;
+   938→  background: none;
+   939→  border: none;
+   940→  color: var(--accent);
+   941→  font-size: 0.78rem;
+   942→  font-weight: 600;
+   943→  padding: 4px 6px;
+   944→  border-radius: var(--r-sm);
+   945→  text-decoration: underline;
+   946→  text-underline-offset: 3px;
+   947→}
+   948→
+   949→.outline-count {
+   950→  margin-top: 8px;
+   951→  font-size: 0.72rem;
+   952→  color: var(--text-tertiary);
+   953→}
+   954→
+   955→.outline-count b {
+   956→  color: var(--text);
+   957→  font-weight: 700;
+   958→  font-size: 0.85rem;
+   959→}
+   960→
+   961→.outline-track {
+   962→  margin-top: var(--sp-2);
+   963→  height: 4px;
+   964→  border-radius: var(--r-pill);
+   965→  background: var(--range-track);
+   966→  overflow: hidden;
+   967→}
+   968→
+   969→.outline-fill {
+   970→  height: 100%;
+   971→  border-radius: var(--r-pill);
+   972→  background: var(--accent);
+   973→  transition: width var(--t-slow) var(--ease-standard);
+   974→}
+   975→
+   976→.outline-body {
+   977→  overflow-y: auto;
+   978→  padding: var(--sp-2) var(--sp-2) var(--sp-3);
+   979→  scrollbar-width: thin;
+   980→}
+   981→
+   982→/* Тема = раскрывающаяся плашка-аккордеон */
+   983→.outline-topic {
+   984→  border-bottom: 1px solid var(--hairline);
+   985→}
+   986→
+   987→.outline-topic:last-child {
+   988→  border-bottom: none;
+   989→}
+   990→
+   991→.outline-acc-head {
+   992→  display: grid;
+   993→  grid-template-columns: auto 1fr auto auto;
+   994→  align-items: center;
+   995→  gap: 10px;
+   996→  width: 100%;
+   997→  text-align: left;
+   998→  background: none;
+   999→  border: none;
+  1000→  padding: 12px 10px;
+  1001→  border-radius: var(--r-md);
+  1002→  color: var(--text);
+  1003→  transition: background var(--t-fast);
+  1004→}
+  1005→
+  1006→.outline-acc-head:hover {
+  1007→  background: var(--bg-alt);
+  1008→}
+  1009→
+  1010→.outline-acc-index {
+  1011→  font-size: 0.68rem;
+  1012→  font-weight: 700;
+  1013→  color: var(--text-tertiary);
+  1014→  font-variant-numeric: tabular-nums;
+  1015→}
+  1016→
+  1017→.outline-acc-title {
+  1018→  font-weight: 600;
+  1019→  font-size: 0.82rem;
+  1020→  letter-spacing: -0.005em;
+  1021→  line-height: 1.3;
+  1022→}
+  1023→
+  1024→.outline-acc-count {
+  1025→  font-size: 0.68rem;
+  1026→  color: var(--text-tertiary);
+  1027→  font-variant-numeric: tabular-nums;
+  1028→}
+  1029→
+  1030→.outline-acc-count.has-done {
+  1031→  color: #1d7f36;
+  1032→  font-weight: 700;
+  1033→}
+  1034→
+  1035→.outline-acc-chevron {
+  1036→  width: 14px;
+  1037→  display: inline-flex;
+  1038→  justify-content: center;
+  1039→  color: var(--text-tertiary);
+  1040→  font-size: 0.7rem;
+  1041→  flex-shrink: 0;
+  1042→}
+  1043→
+  1044→.outline-list {
+  1045→  list-style: none;
+  1046→  display: flex;
+  1047→  flex-direction: column;
+  1048→  gap: 1px;
+  1049→  padding: 0 var(--sp-1) var(--sp-2);
+  1050→}
+  1051→
+  1052→.outline-item {
+  1053→  position: relative;
+  1054→  display: grid;
+  1055→  grid-template-columns: auto auto 1fr;
+  1056→  align-items: center;
+  1057→  gap: 8px;
+  1058→  width: 100%;
+  1059→  text-align: left;
+  1060→  background: none;
+  1061→  border: none;
+  1062→  border-radius: var(--r-sm);
+  1063→  padding: 7px 10px;
+  1064→  font-size: var(--fs-small);
+  1065→  color: var(--text-secondary);
+  1066→  line-height: 1.35;
+  1067→  transition: background var(--t-fast);
+  1068→}
+  1069→
+  1070→.outline-item:hover {
+  1071→  color: var(--text);
+  1072→  background: var(--bg-alt);
+  1073→}
+  1074→
+  1075→.outline-item .outline-pill {
+  1076→  position: absolute;
+  1077→  inset: 0;
+  1078→  border-radius: var(--r-sm);
+  1079→  background: var(--accent-soft);
+  1080→  border: 1px solid rgba(0, 113, 227, 0.4);
+  1081→}
+  1082→
+  1083→.outline-item > *:not(.outline-pill) {
+  1084→  position: relative;
+  1085→}
+  1086→
+  1087→.outline-item.is-active {
+  1088→  color: var(--text);
+  1089→  font-weight: 600;
+  1090→}
+  1091→
+  1092→.outline-item.is-done {
+  1093→  color: var(--text-tertiary);
+  1094→}
+  1095→
+  1096→.outline-item.is-done .outline-label {
+  1097→  text-decoration: line-through;
+  1098→  text-decoration-color: rgba(0, 0, 0, 0.25);
+  1099→  text-decoration-thickness: 1px;
+  1100→}
+  1101→
+  1102→.outline-num {
+  1103→  font-size: 0.66rem;
+  1104→  font-weight: 600;
+  1105→  color: var(--text-tertiary);
+  1106→  width: 20px;
+  1107→  flex-shrink: 0;
+  1108→  font-variant-numeric: tabular-nums;
+  1109→}
+  1110→
+  1111→.outline-label {
+  1112→  overflow: hidden;
+  1113→  text-overflow: ellipsis;
+  1114→  display: -webkit-box;
+  1115→  -webkit-line-clamp: 2;
+  1116→  -webkit-box-orient: vertical;
+  1117→}
+  1118→
+  1119→/* Индикатор состояния в меню */
+  1120→.outline-dot {
+  1121→  width: 16px;
+  1122→  height: 16px;
+  1123→  border-radius: 50%;
+  1124→  border: 1.5px solid var(--border-strong);
+  1125→  background: var(--surface);
+  1126→  display: inline-flex;
+  1127→  align-items: center;
+  1128→  justify-content: center;
+  1129→  flex-shrink: 0;
+  1130→  transition: background var(--t-fast) var(--ease-standard),
+  1131→    border-color var(--t-fast) var(--ease-standard);
+  1132→}
+  1133→
+  1134→.outline-dot.is-visited {
+  1135→  border-color: var(--accent);
+  1136→  background: var(--accent-soft);
+  1137→}
+  1138→
+  1139→.outline-dot.is-done {
+  1140→  border-color: var(--success);
+  1141→  background: var(--success);
+  1142→}
+  1143→
+  1144→.outline-check {
+  1145→  width: 11px;
+  1146→  height: 11px;
+  1147→}
+  1148→
+  1149→/* ---------- Мобильная шторка с программой ---------- */
+  1150→
+  1151→.drawer-fab {
+  1152→  display: none;
+  1153→  position: fixed;
+  1154→  right: 16px;
+  1155→  bottom: 18px;
+  1156→  z-index: 45;
+  1157→  background: var(--accent);
+  1158→  color: #fff;
+  1159→  border: none;
+  1160→  border-radius: var(--r-pill);
+  1161→  padding: 13px 20px;
+  1162→  font-size: 0.82rem;
+  1163→  font-weight: 600;
+  1164→  box-shadow: var(--shadow-accent);
+  1165→}
+  1166→
+  1167→.drawer-overlay {
+  1168→  display: none;
+  1169→}
+  1170→
+  1171→/* ---------- Футер ---------- */
+  1172→
+  1173→.footer {
+  1174→  border-top: 1px solid var(--hairline);
+  1175→  background: var(--bg-alt);
+  1176→}
+  1177→
+  1178→.footer-inner {
+  1179→  max-width: var(--container);
+  1180→  margin: 0 auto;
+  1181→  padding: var(--sp-5) clamp(20px, 4vw, 48px);
+  1182→  display: flex;
+  1183→  align-items: center;
+  1184→  justify-content: space-between;
+  1185→  gap: var(--sp-3);
+  1186→  flex-wrap: wrap;
+  1187→  font-size: var(--fs-micro);
+  1188→  color: var(--text-tertiary);
+  1189→}
+  1190→
+  1191→/* ---------- Адаптив ---------- */
+  1192→
+  1193→@media (max-width: 1024px) {
+  1194→  .lesson-grid {
+  1195→    grid-template-columns: 1fr;
+  1196→  }
+  1197→
+  1198→  /* Меню программы превращается в шторку справа */
+  1199→  .lesson-aside {
+  1200→    position: fixed;
+  1201→    inset: 0 0 0 auto;
+  1202→    width: min(360px, 88vw);
+  1203→    z-index: 50;
+  1204→    transform: translateX(105%);
+  1205→    transition: transform var(--t-base) var(--ease-standard);
+  1206→    padding: 10px;
+  1207→    top: 0;
+  1208→  }
+  1209→
+  1210→  .lesson-aside.is-open {
+  1211→    transform: translateX(0);
+  1212→  }
+  1213→
+  1214→  .lesson-aside .outline {
+  1215→    max-height: 100%;
+  1216→    height: 100%;
+  1217→    box-shadow: var(--shadow-lg);
+  1218→  }
+  1219→
+  1220→  .outline-close {
+  1221→    display: inline-block;
+  1222→  }
+  1223→
+  1224→  .drawer-overlay {
+  1225→    display: block;
+  1226→    position: fixed;
+  1227→    inset: 0;
+  1228→    z-index: 49;
+  1229→    background: rgba(22, 22, 23, 0.4);
+  1230→    backdrop-filter: blur(2px);
+  1231→  }
+  1232→
+  1233→  .drawer-fab {
+  1234→    display: inline-flex;
+  1235→    align-items: center;
+  1236→    gap: 8px;
+  1237→  }
+  1238→
+  1239→  .topic-head {
+  1240→    grid-template-columns: 96px 1fr;
+  1241→  }
+  1242→
+  1243→  .topic-visual {
+  1244→    width: 96px;
+  1245→    height: 72px;
+  1246→  }
+  1247→
+  1248→  .topic-progress {
+  1249→    grid-column: 2;
+  1250→    text-align: left;
+  1251→    align-items: flex-start;
+  1252→  }
+  1253→
+  1254→  .topic-track {
+  1255→    margin-left: 0;
+  1256→  }
+  1257→}
+  1258→
+  1259→@media (max-width: 640px) {
+  1260→  .studio-main {
+  1261→    padding: var(--sp-5) 20px var(--sp-8);
+  1262→  }
+  1263→
+  1264→  .hero {
+  1265→    padding-bottom: var(--sp-6);
+  1266→  }
+  1267→
+  1268→  .hero-panel {
+  1269→    flex-direction: column;
+  1270→    align-items: stretch;
+  1271→    gap: var(--sp-4);
+  1272→  }
+  1273→
+  1274→  .hero-meter {
+  1275→    flex-wrap: wrap;
+  1276→    gap: var(--sp-3);
+  1277→    min-width: 0;
+  1278→  }
+  1279→
+  1280→  .hero-meter-bar {
+  1281→    max-width: none;
+  1282→  }
+  1283→
+  1284→  .hero-panel .btn {
+  1285→    width: 100%;
+  1286→  }
+  1287→
+  1288→  .topic-head {
+  1289→    padding: var(--sp-4);
+  1290→    gap: var(--sp-3);
+  1291→  }
+  1292→
+  1293→  .lesson-row {
+  1294→    grid-template-columns: auto 1fr auto;
+  1295→    padding: 12px var(--sp-3);
+  1296→  }
+  1297→
+  1298→  .lesson-row-meta {
+  1299→    display: none;
+  1300→  }
+  1301→
+  1302→  .lesson-row-num {
+  1303→    width: 28px;
+  1304→    font-size: 0.7rem;
+  1305→  }
+  1306→
+  1307→  .lesson-row-goal {
+  1308→    display: none;
+  1309→  }
+  1310→
+  1311→  .lesson-nav-row {
+  1312→    flex-direction: column;
+  1313→  }
+  1314→
+  1315→  .lesson-nav-card.is-next {
+  1316→    align-items: flex-start;
+  1317→    text-align: left;
+  1318→  }
+  1319→
+  1320→  .topbar-progress {
+  1321→    padding: 6px 10px;
+  1322→  }
+  1323→
+  1324→  .topbar-track {
+  1325→    width: 44px;
+  1326→  }
+  1327→
+  1328→  .user-chip-name {
+  1329→    display: none;
+  1330→  }
+  1331→
+  1332→  .user-chip {
+  1333→    padding: 4px 8px 4px 4px;
+  1334→    gap: 6px;
+  1335→  }
+  1336→
+  1337→  .footer-inner {
+  1338→    justify-content: flex-start;
+  1339→    text-align: left;
+  1340→  }
+  1341→
+  1342→  .gate-card {
+  1343→    padding: var(--sp-6) var(--sp-5);
+  1344→  }
+  1345→}
+  1346→
+  1347→/* Уважение к reduced motion для CSS-движений шторки */
+  1348→@media (prefers-reduced-motion: reduce) {
+  1349→  .lesson-aside {
+  1350→    transition: none;
+  1351→  }
+  1352→
+  1353→  .lesson-nav-card,
+  1354→  .lesson-row {
+  1355→    transition: none;
+  1356→  }
+  1357→}
+  1358→

@@ -10,7 +10,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { useAuth } from '../auth/AuthContext';
 import { validateNickname, authAdapter } from '../auth/adapters/localAuth';
 import { Button, Field } from '../components/ui/Kit';
-import { LogoMark } from './Brand';
+import { PaitPlate } from './Brand';
 import { fadeScale, fadeUp, springPop, staggerChildren } from '../motion/presets';
 
 export function Gate() {
@@ -47,16 +47,17 @@ export function Gate() {
         animate="visible"
       >
         <motion.div className="gate-logo" variants={item}>
-          <LogoMark size={44} />
-          <span className="kicker">Motion Lab · учебная платформа</span>
+          <PaitPlate height={52} />
+          <span className="kicker">Lab · учебная платформа</span>
         </motion.div>
 
         <motion.h1 className="gate-title" variants={item}>
-          Motion&nbsp;<b>Lab</b>
+          Движение — это&nbsp;<b>навык</b>
         </motion.h1>
         <motion.p className="gate-lead" variants={item}>
           Мини-платформа для изучения анимации в интерфейсах: живые демо,
-          разбор принципов и практика «Попробуй повторить».
+          разбор принципов и практика в Figma. Входите под своим никнеймом —
+          и продолжайте с того места, где остановились.
         </motion.p>
 
         <motion.form className="gate-form" variants={item} onSubmit={handleSubmit} noValidate>

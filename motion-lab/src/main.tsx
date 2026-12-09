@@ -1,10 +1,13 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-// Типографика Apple: системный стек SF Pro (на Mac рендерится SF),
-// Inter Variable — ближайший веб-аналог для других платформ,
-// Golos Text — полная кириллица-страховка.
+// Типографика PAIT Lab (Brutalist / Raw):
+// Unbounded Variable — дисплейный шрифт заголовков и логотипа (self-host
+// вместо Google Fonts CDN: тот же весовой диапазон 200..900, без FOUT);
+// Inter Variable — основной текст; Golos Text — кириллица-страховка;
+// IBM Plex Mono — метаданные и капс-подписи.
 import '@fontsource-variable/inter';
 import '@fontsource-variable/golos-text';
+import '@fontsource-variable/unbounded';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/components.css';

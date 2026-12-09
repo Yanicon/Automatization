@@ -1,14 +1,12 @@
 /* ============================================================
-   Motion Lab — стили студии.
-   Эстетика: Apple.com (product-page style).
+   PAIT Lab — стили студии.
+   Эстетика: Brutalist / Raw (Working Format × Bandcamp).
 
    Правила:
-   - белый фон, секционный серый #f5f5f7, hairline вместо рамок;
-   - один акцент — системный синий #0071e3;
-   - мягкие радиусы 12/18 и деликатные тени;
-   - крупные плотные заголовки с отрицательным трекингом;
-   - шапка — стеклянная плашка Apple nav с блюром;
-   - тёмные демо-сцены — «Pro-секции» на чёрном;
+   - тёплая бумага, чернильная краска, жёсткие линии 1.5–2px;
+   - один акцент — электрический красный #ff3b00;
+   - острые углы, без стекла и мягких теней;
+   - Unbounded — заголовки, IBM Plex Mono — метаданные;
    - движение живёт в framer-motion, CSS — только hover/focus.
    ============================================================ */
 
@@ -20,16 +18,19 @@
 }
 
 .wordmark {
-  font-weight: 700;
-  font-size: 1.05rem;
-  letter-spacing: -0.01em;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.98rem;
+  letter-spacing: 0.01em;
   color: var(--text);
   white-space: nowrap;
+  line-height: 1;
 }
 
-.wordmark b {
-  font-weight: 700;
-  color: var(--accent);
+.wordmark .wordmark-lab {
+  font-weight: 250;
+  letter-spacing: 0.14em;
+  color: var(--text);
 }
 
 /* ---------- Экран входа (Gate) ---------- */
@@ -41,9 +42,7 @@
   justify-content: center;
   padding: var(--sp-8) clamp(20px, 4vw, 48px) var(--sp-6);
   position: relative;
-  background:
-    radial-gradient(1100px 520px at 50% -8%, rgba(0, 113, 227, 0.07), transparent 65%),
-    var(--bg);
+  background: var(--bg);
 }
 
 .gate-card {
@@ -51,8 +50,8 @@
   width: min(460px, 100%);
   margin: 0 auto;
   background: var(--surface);
-  border: 1px solid var(--hairline);
-  border-radius: var(--r-xl);
+  border: 2px solid var(--rule);
+  border-radius: 0;
   box-shadow: var(--shadow-lg);
   padding: var(--sp-7) var(--sp-6) var(--sp-6);
   text-align: left;
@@ -66,13 +65,14 @@
 }
 
 .gate-title {
-  font-weight: 700;
+  font-weight: 800;
   font-size: var(--fs-h1);
   letter-spacing: var(--track-tight);
   line-height: 1.05;
 }
 
 .gate-title b {
+  font-weight: 250;
   color: var(--accent);
 }
 
@@ -121,9 +121,9 @@
 
 .gate-points li::before {
   content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 0;
   background: var(--accent);
   flex-shrink: 0;
 }
@@ -137,7 +137,7 @@
   text-align: center;
 }
 
-/* ---------- Шапка студии: стеклянная nav Apple ---------- */
+/* ---------- Шапка студии: белая планка с жёстким правилом ---------- */
 
 .studio {
   flex: 1;
@@ -150,10 +150,8 @@
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(251, 251, 253, 0.78);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  border-bottom: 1px solid var(--hairline);
+  background: var(--surface);
+  border-bottom: 2px solid var(--rule);
 }
 
 .topbar-inner {
@@ -175,12 +173,12 @@
   border: none;
   padding: 6px 8px;
   margin-left: -8px;
-  border-radius: var(--r-md);
+  border-radius: 0;
   transition: background var(--t-fast);
 }
 
 .topbar-logo:hover {
-  background: rgba(0, 0, 0, 0.045);
+  background: var(--bg-alt);
 }
 
 .topbar-side {
@@ -194,10 +192,11 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  background: rgba(255, 255, 255, 0.6);
-  border: 1px solid var(--hairline);
-  border-radius: var(--r-pill);
+  background: var(--surface);
+  border: 1.5px solid var(--rule);
+  border-radius: 0;
   padding: 8px 14px;
+  font-family: var(--font-mono);
 }
 
 .topbar-progress-num {
@@ -214,8 +213,8 @@
 
 .topbar-track {
   width: 64px;
-  height: 4px;
-  border-radius: var(--r-pill);
+  height: 5px;
+  border-radius: 0;
   background: var(--range-track);
   overflow: hidden;
 }
@@ -223,7 +222,7 @@
 .topbar-fill {
   display: block;
   height: 100%;
-  border-radius: var(--r-pill);
+  border-radius: 0;
   background: var(--accent);
   transition: width var(--t-slow) var(--ease-standard);
 }
@@ -238,26 +237,32 @@
   align-items: center;
   gap: 10px;
   background: var(--surface);
-  border: 1px solid var(--hairline);
-  border-radius: var(--r-pill);
+  border: 1.5px solid var(--rule);
+  border-radius: 0;
   padding: 5px 14px 5px 6px;
   max-width: 220px;
-  box-shadow: var(--shadow-sm);
-  transition: box-shadow var(--t-fast), border-color var(--t-fast);
+  transition: background var(--t-fast), color var(--t-fast);
 }
 
 .user-chip:hover {
-  box-shadow: var(--shadow-md);
+  background: var(--rule);
+  color: #fff;
+}
+
+.user-chip:hover .user-chip-name,
+.user-chip:hover .user-chip-caret {
+  color: #fff;
 }
 
 .avatar {
   width: 30px;
   height: 30px;
-  border-radius: 50%;
-  background: var(--accent);
+  border-radius: 0;
+  background: var(--rule);
   color: #fff;
+  font-family: var(--font-mono);
   font-size: 0.72rem;
-  font-weight: 600;
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -287,14 +292,13 @@
   top: calc(100% + 8px);
   right: 0;
   min-width: 210px;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  border: 1px solid var(--hairline);
-  border-radius: var(--r-md);
-  box-shadow: var(--shadow-lg);
+  background: var(--surface);
+  border: 1.5px solid var(--rule);
+  border-radius: 0;
+  box-shadow: 6px 6px 0 rgba(10, 10, 10, 1);
   padding: 6px;
   transform-origin: top right;
+  z-index: 45;
 }
 
 .user-menu-name {
@@ -309,7 +313,7 @@
   text-align: left;
   background: none;
   border: none;
-  border-radius: var(--r-sm);
+  border-radius: 0;
   padding: 9px 12px;
   font-size: var(--fs-small);
   color: var(--text);
@@ -342,35 +346,37 @@
 }
 
 .hero-overline {
+  font-family: var(--font-mono);
   font-size: var(--fs-micro);
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-weight: 500;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-strong);
 }
 
 .hero-title {
-  font-weight: 700;
+  font-weight: 800;
   font-size: var(--fs-hero);
-  line-height: 1.05;
+  line-height: 1.12;
   letter-spacing: var(--track-tight);
   margin-top: var(--sp-4);
-  max-width: 24ch;
+  max-width: 26ch;
 }
 
 .hero-lead {
   margin-top: var(--sp-4);
   color: var(--text-secondary);
-  font-size: clamp(1.15rem, 1.6vw, 1.35rem);
-  line-height: 1.4;
+  font-size: clamp(1.05rem, 1.5vw, 1.2rem);
+  line-height: 1.45;
   max-width: 58ch;
 }
 
-/* Панель прогресса: мягкая секция на #f5f5f7 */
+/* Панель прогресса: жёсткая секция с чернильной рамкой */
 .hero-panel {
   margin-top: var(--sp-7);
-  background: var(--bg-alt);
-  border-radius: var(--r-lg);
+  background: var(--surface);
+  border: 2px solid var(--rule);
+  border-radius: 0;
   padding: var(--sp-5) var(--sp-6);
   display: flex;
   align-items: center;
@@ -387,8 +393,9 @@
 }
 
 .hero-meter-num {
-  font-weight: 700;
-  font-size: clamp(2.8rem, 5vw, 3.8rem);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: clamp(2.6rem, 4.6vw, 3.4rem);
   line-height: 1;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
@@ -420,7 +427,7 @@
 .hero-meter-bar {
   width: 100%;
   height: 6px;
-  border-radius: var(--r-pill);
+  border-radius: 0;
   background: var(--range-track);
   overflow: hidden;
   flex: 1 1 180px;
@@ -430,7 +437,7 @@
 .hero-meter-fill {
   display: block;
   height: 100%;
-  border-radius: var(--r-pill);
+  border-radius: 0;
   background: var(--accent);
   transition: width var(--t-slow) var(--ease-standard);
 }
@@ -453,7 +460,6 @@
   font-size: var(--fs-h2);
   letter-spacing: var(--track-tight);
 }
-
 .program-list {
   display: flex;
   flex-direction: column;
@@ -462,10 +468,9 @@
 
 .topic {
   background: var(--surface);
-  border: 1px solid var(--hairline);
-  border-radius: var(--r-lg);
+  border: 2px solid var(--rule);
+  border-radius: 0;
   overflow: hidden;
-  box-shadow: var(--shadow-sm);
 }
 
 .topic-head {
@@ -473,21 +478,26 @@
   grid-template-columns: 132px 1fr auto;
   gap: var(--sp-5);
   padding: var(--sp-5) var(--sp-6);
-  border-bottom: 1px solid var(--hairline);
+  border-bottom: 2px solid var(--rule);
   align-items: center;
 }
 
 .topic-visual {
   width: 132px;
   height: 88px;
-  border-radius: var(--r-md);
+  border-radius: 0;
   overflow: hidden;
   position: relative;
   flex-shrink: 0;
   background: var(--stage-bg);
+  border: 1px solid var(--stage-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .topic-visual .topic-preview {
+  width: 100%;
   height: 100%;
   background: transparent !important;
   background-image: none !important;
@@ -496,10 +506,17 @@
   justify-content: center;
 }
 
+/* Фолбэк-размер: превью всегда заполняет плашку темы целиком,
+   чтобы анимация была отцентрована и ничего не обрезалось */
+.topic-preview {
+  width: 100%;
+}
+
 .topic-eyebrow {
-  font-size: var(--fs-micro);
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--text-tertiary);
 }
@@ -507,7 +524,7 @@
 .topic-title {
   font-size: var(--fs-h3);
   letter-spacing: var(--track-tight);
-  margin-top: 4px;
+  margin-top: 6px;
 }
 
 .topic-desc {
@@ -526,7 +543,8 @@
 }
 
 .topic-progress b {
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-weight: 500;
   font-size: 1.05rem;
   font-variant-numeric: tabular-nums;
 }
@@ -541,7 +559,7 @@
   margin-top: 6px;
   height: 5px;
   width: 96px;
-  border-radius: var(--r-pill);
+  border-radius: 0;
   background: var(--range-track);
   overflow: hidden;
 }
@@ -549,12 +567,12 @@
 .topic-fill {
   display: block;
   height: 100%;
-  border-radius: var(--r-pill);
+  border-radius: 0;
   background: var(--accent);
   transition: width var(--t-slow) var(--ease-standard);
 }
 
-/* Строки уроков */
+/* Строки уроков: Bandcamp-ховер — цвет заголовка + красный маркер */
 .topic-lessons {
   list-style: none;
   padding: var(--sp-2);
@@ -571,7 +589,7 @@
   text-align: left;
   background: none;
   border: none;
-  border-radius: var(--r-md);
+  border-radius: 0;
   padding: 13px var(--sp-4);
   color: var(--text);
   transition: background var(--t-fast) var(--ease-standard);
@@ -582,8 +600,13 @@
   text-decoration: none;
 }
 
+.lesson-row:hover .lesson-row-title {
+  color: var(--accent-strong);
+}
+
 .lesson-row-num {
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-weight: 500;
   font-size: 0.8rem;
   color: var(--text-tertiary);
   font-variant-numeric: tabular-nums;
@@ -619,7 +642,7 @@
 .row-dot {
   width: 20px;
   height: 20px;
-  border-radius: 50%;
+  border-radius: 0;
   border: 1.5px solid var(--border-strong);
   background: var(--surface);
   display: inline-flex;
@@ -635,8 +658,8 @@
 }
 
 .row-dot.is-done {
-  border-color: var(--success);
-  background: var(--success);
+  border-color: var(--rule);
+  background: var(--rule);
 }
 
 .row-dot svg {
@@ -696,7 +719,7 @@
   font-weight: 700;
   font-size: var(--fs-h1);
   letter-spacing: var(--track-tight);
-  line-height: 1.1;
+  line-height: 1.18;
   margin-top: var(--sp-3);
 }
 
@@ -722,8 +745,9 @@
 }
 
 .spec-chip {
-  background: var(--bg-alt);
-  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 0;
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
@@ -731,16 +755,17 @@
 }
 
 .spec-chip .micro {
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--text-tertiary);
 }
 
 .spec-chip b {
   font-variant-numeric: tabular-nums;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.92rem;
 }
 
@@ -805,17 +830,18 @@
 }
 
 .note-card {
-  border-radius: var(--r-md);
+  border-radius: 0;
+  border: 1.5px solid var(--rule);
 }
 
 .note-card.is-warning {
   background: var(--warning-soft);
-  border: 1px solid rgba(255, 159, 10, 0.35);
+  border-color: var(--warning);
 }
 
 .note-card.is-success {
   background: var(--success-soft);
-  border: 1px solid rgba(52, 199, 89, 0.35);
+  border-color: var(--success);
 }
 
 /* Карточка завершения: вопрос + кнопка, без чекбокса */
@@ -823,11 +849,22 @@
   display: flex;
   align-items: center;
   gap: var(--sp-4);
-  background: var(--bg-alt);
-  border: 1px solid transparent;
-  border-radius: var(--r-lg);
+  background: var(--surface);
+  border: 2px solid var(--rule);
+  border-radius: 0;
   padding: var(--sp-4) var(--sp-5);
   flex-wrap: wrap;
+}
+
+.complete-card > .btn {
+  flex-shrink: 0;
+}
+
+.complete-text b {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: var(--track-tight);
 }
 
 .complete-text {
@@ -855,30 +892,29 @@
   flex-direction: column;
   gap: 6px;
   background: var(--surface);
-  border: 1px solid var(--hairline);
-  border-radius: var(--r-md);
+  border: 1.5px solid var(--rule);
+  border-radius: 0;
   padding: var(--sp-4) var(--sp-5);
   text-align: left;
-  box-shadow: var(--shadow-sm);
-  transition: box-shadow var(--t-fast) var(--ease-standard),
-    border-color var(--t-fast) var(--ease-standard),
+  transition: border-color var(--t-fast) var(--ease-standard),
     background var(--t-fast) var(--ease-standard);
 }
 
 .lesson-nav-card .micro {
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--text-tertiary);
 }
 
 .lesson-nav-card:hover {
-  box-shadow: var(--shadow-md);
-  border-color: rgba(0, 113, 227, 0.4);
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .lesson-nav-card:hover .micro {
-  color: var(--accent);
+  color: var(--accent-strong);
 }
 
 .lesson-nav-card.is-next {
@@ -902,21 +938,18 @@
 }
 
 .outline {
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  border: 1px solid var(--hairline);
-  border-radius: var(--r-lg);
+  background: var(--surface);
+  border: 2px solid var(--rule);
+  border-radius: 0;
   overflow: hidden;
   max-height: calc(100vh - var(--topbar-h) - var(--sp-7));
   display: flex;
   flex-direction: column;
-  box-shadow: var(--shadow-md);
 }
 
 .outline-head {
   padding: var(--sp-4);
-  border-bottom: 1px solid var(--hairline);
+  border-bottom: 2px solid var(--rule);
   flex-shrink: 0;
 }
 
@@ -928,20 +961,22 @@
 }
 
 .outline-title {
-  font-weight: 700;
-  font-size: 0.8rem;
-  letter-spacing: 0.02em;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.78rem;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
 }
 
 .outline-close {
   display: none;
   background: none;
   border: none;
-  color: var(--accent);
+  color: var(--accent-strong);
   font-size: 0.78rem;
   font-weight: 600;
   padding: 4px 6px;
-  border-radius: var(--r-sm);
+  border-radius: 0;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -961,14 +996,14 @@
 .outline-track {
   margin-top: var(--sp-2);
   height: 4px;
-  border-radius: var(--r-pill);
+  border-radius: 0;
   background: var(--range-track);
   overflow: hidden;
 }
 
 .outline-fill {
   height: 100%;
-  border-radius: var(--r-pill);
+  border-radius: 0;
   background: var(--accent);
   transition: width var(--t-slow) var(--ease-standard);
 }
@@ -998,7 +1033,7 @@
   background: none;
   border: none;
   padding: 12px 10px;
-  border-radius: var(--r-md);
+  border-radius: 0;
   color: var(--text);
   transition: background var(--t-fast);
 }
@@ -1008,8 +1043,9 @@
 }
 
 .outline-acc-index {
-  font-size: 0.68rem;
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 500;
   color: var(--text-tertiary);
   font-variant-numeric: tabular-nums;
 }
@@ -1028,8 +1064,8 @@
 }
 
 .outline-acc-count.has-done {
-  color: #1d7f36;
-  font-weight: 700;
+  color: var(--accent-strong);
+  font-weight: 600;
 }
 
 .outline-acc-chevron {
@@ -1059,7 +1095,7 @@
   text-align: left;
   background: none;
   border: none;
-  border-radius: var(--r-sm);
+  border-radius: 0;
   padding: 7px 10px;
   font-size: var(--fs-small);
   color: var(--text-secondary);
@@ -1075,9 +1111,9 @@
 .outline-item .outline-pill {
   position: absolute;
   inset: 0;
-  border-radius: var(--r-sm);
+  border-radius: 0;
   background: var(--accent-soft);
-  border: 1px solid rgba(0, 113, 227, 0.4);
+  border: 1.5px solid var(--accent);
 }
 
 .outline-item > *:not(.outline-pill) {
@@ -1100,8 +1136,9 @@
 }
 
 .outline-num {
-  font-size: 0.66rem;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 500;
   color: var(--text-tertiary);
   width: 20px;
   flex-shrink: 0;
@@ -1120,7 +1157,7 @@
 .outline-dot {
   width: 16px;
   height: 16px;
-  border-radius: 50%;
+  border-radius: 0;
   border: 1.5px solid var(--border-strong);
   background: var(--surface);
   display: inline-flex;
@@ -1137,8 +1174,8 @@
 }
 
 .outline-dot.is-done {
-  border-color: var(--success);
-  background: var(--success);
+  border-color: var(--rule);
+  background: var(--rule);
 }
 
 .outline-check {
@@ -1154,14 +1191,14 @@
   right: 16px;
   bottom: 18px;
   z-index: 45;
-  background: var(--accent);
+  background: var(--rule);
   color: #fff;
-  border: none;
-  border-radius: var(--r-pill);
+  border: 1.5px solid var(--rule);
+  border-radius: 0;
   padding: 13px 20px;
   font-size: 0.82rem;
   font-weight: 600;
-  box-shadow: var(--shadow-accent);
+  box-shadow: 5px 5px 0 rgba(10, 10, 10, 0.28);
 }
 
 .drawer-overlay {
@@ -1171,7 +1208,7 @@
 /* ---------- Футер ---------- */
 
 .footer {
-  border-top: 1px solid var(--hairline);
+  border-top: 2px solid var(--rule);
   background: var(--bg-alt);
 }
 
@@ -1186,6 +1223,8 @@
   flex-wrap: wrap;
   font-size: var(--fs-micro);
   color: var(--text-tertiary);
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
 }
 
 /* ---------- Адаптив ---------- */
@@ -1226,8 +1265,7 @@
     position: fixed;
     inset: 0;
     z-index: 49;
-    background: rgba(22, 22, 23, 0.4);
-    backdrop-filter: blur(2px);
+    background: rgba(10, 10, 10, 0.5);
   }
 
   .drawer-fab {

@@ -1,11 +1,11 @@
 /* ============================================================
-   Motion Lab — Тема 6: Переходы и маршруты. Демо-компоненты.
+   PAIT Lab — Тема 6: Переходы и маршруты. Демо-компоненты.
    Мини-модели переходов внутри одной сцены: экраны, shared
-   element (FLIP), модальный слой, навигация и reduced motion.
-   Движение ведётся rAF-драйвером с аккуратной очисткой.
+   element (layoutId), модальный слой, навигация и reduced motion.
    ============================================================ */
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { usePrefersReducedMotion } from './useClock';
 import { DemoStage, Param, Segmented } from './ui';
 import { clamp01, easeInOut, easeOut, lerp, type EasingFn } from './motion';
@@ -195,6 +195,7 @@ export function DemoT6Screens() {
         tall
         label="Переход от списка к деталям внутри мини-экрана"
         hint={isKeep ? 'Переход 200–350 мс: ни пустого кадра, ни мгновенной смены' : 'Антипример: шапка исчезает и появляется заново'}
+        status={isKeep ? 'шапка живёт весь переход — контекст не исчезает' : 'шапка исчезает и появляется заново — контекст теряется'}
       >
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
           <div className="mini-screen" style={{ display: 'flex', flexDirection: 'column' }}>
@@ -232,9 +233,6 @@ export function DemoT6Screens() {
               </div>
             </div>
           </div>
-          <span className="stage-readout">
-            {isKeep ? 'Шапка экрана живёт весь переход — контекст не исчезает' : 'Шапка исчезает и появляется заново — контекст теряется'}
-          </span>
         </div>
       </DemoStage>
       <div className="demo-controls" role="group" aria-label="Параметры демо">
@@ -254,40 +252,30 @@ export function DemoT6Screens() {
 }
 
 /* ============================================================
-   6.2 Shared element: обложка продолжает движение (FLIP)
+   6.2 Shared element: обложка продолжает движение.
+   Реализация через framer-motion layoutId: одна и та же
+   обложка живёт в карточке и в шапке деталей, framer сам
+   измеряет позиции до/после рендера и доигрывает переход
+   (First — Last — Invert — Play).
    ============================================================ */
-
-interface T6Rect {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
-
-interface GhostPose {
-  dx: number;
-  dy: number;
-  sx: number;
-  sy: number;
-}
 
 const T6_SHARE_CARDS = [
   {
     title: 'Сетка и ритм',
     sub: 'Модульная система',
-    color: '#2997ff',
+    color: '#ff3b00',
     lines: ['Восьмипиксельная сетка держит вертикальный ритм.', 'Отступы кодируют иерархию сильнее, чем размер шрифта.'],
   },
   {
     title: 'Цвет и контраст',
     sub: 'Палитра темы',
-    color: '#64c8ff',
+    color: '#f4f1eb',
     lines: ['Контраст текста с фоном — не ниже 4.5:1.', 'Акцентный цвет один, поддерживающих — не больше двух.'],
   },
   {
     title: 'Типографика',
     sub: 'Шкала размеров',
-    color: '#ffb340',
+    color: '#8a8a82',
     lines: ['Три начертания закрывают все задачи интерфейса.', 'Межстрочный интервал 1.4–1.6 читается спокойнее всего.'],
   },
 ] as const;
@@ -295,177 +283,75 @@ const T6_SHARE_CARDS = [
 export function DemoT6SharedElement() {
   const [selected, setSelected] = useState<number | null>(null);
   const [duration, setDuration] = useState(320);
-
-  const { run, stop } = useRafTransition();
-  const screenRef = useRef<HTMLDivElement | null>(null);
-  const listLayerRef = useRef<HTMLDivElement | null>(null);
-  const detLayerRef = useRef<HTMLDivElement | null>(null);
-  const listCoverRefs = useRef<(HTMLSpanElement | null)[]>([]);
-  const detCoverRef = useRef<HTMLSpanElement | null>(null);
-  const ghostRef = useRef<HTMLDivElement | null>(null);
-  const srcRectRef = useRef<T6Rect | null>(null);
-  const ghostPoseRef = useRef<GhostPose>({ dx: 0, dy: 0, sx: 1, sy: 1 });
-  const layerPoseRef = useRef({ listOp: 1, detOp: 0 });
-  const durationRef = useRef(duration);
-  durationRef.current = duration;
-
-  /** Прямоугольник элемента в координатах мини-экрана */
-  const relRect = useCallback((el: HTMLElement): T6Rect => {
-    const c = screenRef.current?.getBoundingClientRect();
-    const r = el.getBoundingClientRect();
-    if (!c) return { x: r.left, y: r.top, w: r.width, h: r.height };
-    return { x: r.left - c.left, y: r.top - c.top, w: r.width, h: r.height };
-  }, []);
-
-  const applyGhost = useCallback(() => {
-    const g = ghostRef.current;
-    if (!g) return;
-    const gp = ghostPoseRef.current;
-    g.style.transform = `translate(${gp.dx}px, ${gp.dy}px) scale(${gp.sx}, ${gp.sy})`;
-  }, []);
-
-  const applyLayers = useCallback(() => {
-    const lp = layerPoseRef.current;
-    if (listLayerRef.current) listLayerRef.current.style.opacity = String(lp.listOp);
-    if (detLayerRef.current) detLayerRef.current.style.opacity = String(lp.detOp);
-  }, []);
-
-  useLayoutEffect(() => {
-    applyLayers();
-  }, [applyLayers]);
-
-  /** Полёт обложки из srcRect в шапку деталей + кроссфейд слоёв */
-  const flyToDetail = useCallback(
-    (index: number, srcRect: T6Rect) => {
-      const targetEl = detCoverRef.current;
-      const g = ghostRef.current;
-      if (!targetEl || !g) return;
-      const tr = relRect(targetEl);
-      g.style.left = `${tr.x}px`;
-      g.style.top = `${tr.y}px`;
-      g.style.width = `${tr.w}px`;
-      g.style.height = `${tr.h}px`;
-      g.style.background = T6_SHARE_CARDS[index].color;
-      g.style.opacity = '1';
-      ghostPoseRef.current = { dx: srcRect.x - tr.x, dy: srcRect.y - tr.y, sx: srcRect.w / tr.w, sy: srcRect.h / tr.h };
-      applyGhost();
-      const gf = { ...ghostPoseRef.current };
-      const lf = { ...layerPoseRef.current };
-      run(
-        durationRef.current,
-        (p) => {
-          const gp = ghostPoseRef.current;
-          gp.dx = lerp(gf.dx, 0, p);
-          gp.dy = lerp(gf.dy, 0, p);
-          gp.sx = lerp(gf.sx, 1, p);
-          gp.sy = lerp(gf.sy, 1, p);
-          applyGhost();
-          layerPoseRef.current.listOp = lerp(lf.listOp, 0, p);
-          layerPoseRef.current.detOp = lerp(lf.detOp, 1, p);
-          applyLayers();
-        },
-        undefined,
-        easeInOut
-      );
-    },
-    [relRect, applyGhost, applyLayers, run]
-  );
-
-  // FLIP: Last — после коммита рендера деталей измеряем цель и доигрываем (Invert → Play)
-  useLayoutEffect(() => {
-    if (selected === null) return;
-    const src = srcRectRef.current;
-    if (src) flyToDetail(selected, src);
-  }, [selected, flyToDetail]);
-
-  const openCard = (i: number) => {
-    const cover = listCoverRefs.current[i];
-    if (!cover) return;
-    const src = relRect(cover);
-    srcRectRef.current = src;
-    if (selected === i) {
-      // карточка уже открыта — доигрываем слой до полного состояния
-      flyToDetail(i, src);
-      return;
-    }
-    setSelected(i);
-  };
-
-  const closeCard = () => {
-    if (selected === null) return;
-    const g = ghostRef.current;
-    const cover = listCoverRefs.current[selected];
-    if (!g || !cover) {
-      setSelected(null);
-      return;
-    }
-    stop();
-    const from = relRect(g); // текущее визуальное положение обложки
-    const to = relRect(cover); // ячейка карточки в списке
-    g.style.left = `${to.x}px`;
-    g.style.top = `${to.y}px`;
-    g.style.width = `${to.w}px`;
-    g.style.height = `${to.h}px`;
-    g.style.background = T6_SHARE_CARDS[selected].color;
-    g.style.opacity = '1';
-    ghostPoseRef.current = { dx: from.x - to.x, dy: from.y - to.y, sx: from.w / to.w, sy: from.h / to.h };
-    applyGhost();
-    const gf = { ...ghostPoseRef.current };
-    const lf = { ...layerPoseRef.current };
-    run(
-      durationRef.current,
-      (p) => {
-        const gp = ghostPoseRef.current;
-        gp.dx = lerp(gf.dx, 0, p);
-        gp.dy = lerp(gf.dy, 0, p);
-        gp.sx = lerp(gf.sx, 1, p);
-        gp.sy = lerp(gf.sy, 1, p);
-        applyGhost();
-        layerPoseRef.current.listOp = lerp(lf.listOp, 1, p);
-        layerPoseRef.current.detOp = lerp(lf.detOp, 0, p);
-        applyLayers();
-      },
-      () => {
-        g.style.opacity = '0';
-        setSelected(null);
-      },
-      easeInOut
-    );
-  };
+  const reduced = usePrefersReducedMotion();
 
   const item = selected !== null ? T6_SHARE_CARDS[selected] : null;
 
+  // Переход обложки и кроссфейд слоёв ведёт одна длительность
+  const sec = Math.max(0.01, duration / 1000);
+  const coverTransition = { type: 'tween' as const, duration: sec, ease: 'easeInOut' as const };
+  const layerTransition = { duration: sec * 0.8, ease: 'easeOut' as const };
+
   return (
     <div className="demo-card">
-      <DemoStage caption="Обложка продолжает движение" tall label="Shared element: перелёт обложки из карточки в шапку деталей" hint="FLIP: First — Last — Invert — Play">
+      <DemoStage
+        caption="Обложка продолжает движение"
+        tall
+        label="Shared element: перелёт обложки из карточки в шапку деталей"
+        hint="Shared element: одна и та же обложка измеряется до и после смены экрана и доигрывает переход в новую позицию (First — Last — Invert — Play)"
+        status={`layoutId · ${duration} мс · ease-in-out · обложка 46×46 → 52×52`}
+      >
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
-          <div className="mini-screen" ref={screenRef}>
-            <div ref={listLayerRef} style={{ position: 'absolute', inset: 0, background: '#1a1a22' }}>
-              <div className="mini-screen-header">
-                <span>Статьи</span>
-              </div>
-              <div className="mini-screen-body" style={{ gap: 12 }}>
-                {T6_SHARE_CARDS.map((card, i) => (
-                  <button key={card.title} type="button" className="mini-item" style={{ display: 'flex', alignItems: 'center', gap: 10 }} onClick={() => openCard(i)}>
-                    <span
-                      ref={(el) => {
-                        listCoverRefs.current[i] = el;
-                      }}
-                      style={{ width: 46, height: 46, borderRadius: 10, background: card.color, flexShrink: 0 }}
-                    />
-                    <span style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-                      <span style={{ fontWeight: 600 }}>{card.title}</span>
-                      <span style={{ fontSize: '0.68rem', color: 'var(--stage-muted)' }}>{card.sub}</span>
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div ref={detLayerRef} style={{ position: 'absolute', inset: 0, background: '#1a1a22' }}>
-              {item && (
-                <>
+          <div className="mini-screen is-wide">
+            <AnimatePresence initial={false}>
+              {selected === null && (
+                <motion.div
+                  key="list"
+                  className="t6-layer"
+                  exit={{ opacity: 0 }}
+                  transition={layerTransition}
+                >
+                  <div className="mini-screen-header">
+                    <span>Статьи</span>
+                  </div>
+                  <div className="mini-screen-body" style={{ gap: 12 }}>
+                    {T6_SHARE_CARDS.map((card, i) => (
+                      <button
+                        key={card.title}
+                        type="button"
+                        className="mini-item"
+                        style={{ display: 'flex', alignItems: 'center', gap: 10 }}
+                        onClick={() => setSelected(i)}
+                      >
+                        <motion.span
+                          layoutId={`t6-cover-${i}`}
+                          transition={coverTransition}
+                          style={{ width: 46, height: 46, borderRadius: 1, background: card.color, flexShrink: 0 }}
+                        />
+                        <span style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
+                          <span style={{ fontWeight: 600 }}>{card.title}</span>
+                          <span style={{ fontSize: '0.68rem', color: 'var(--stage-muted)' }}>{card.sub}</span>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+              {selected !== null && item && (
+                <motion.div
+                  key="detail"
+                  className="t6-layer"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={layerTransition}
+                >
                   <div className="mini-screen-header" style={{ justifyContent: 'flex-start', gap: 10 }}>
-                    <span ref={detCoverRef} style={{ width: 52, height: 52, borderRadius: 10, background: item.color, flexShrink: 0 }} />
+                    <motion.span
+                      layoutId={`t6-cover-${selected}`}
+                      transition={coverTransition}
+                      style={{ width: 52, height: 52, borderRadius: 1, background: item.color, flexShrink: 0 }}
+                    />
                     <span style={{ fontWeight: 700, lineHeight: 1.2 }}>{item.title}</span>
                   </div>
                   <div className="mini-screen-body" style={{ gap: 12 }}>
@@ -475,38 +361,29 @@ export function DemoT6SharedElement() {
                       type="button"
                       className="mini-item"
                       style={{ width: 'auto', alignSelf: 'flex-start', padding: '7px 14px' }}
-                      onClick={closeCard}
+                      onClick={() => setSelected(null)}
                     >
                       Назад
                     </button>
                   </div>
-                </>
+                </motion.div>
               )}
-            </div>
-            {/* Летящая копия обложки: измеряется и доигрывает в целевую позицию */}
-            <div
-              ref={ghostRef}
-              style={{
-                position: 'absolute',
-                left: 0,
-                top: 0,
-                width: 0,
-                height: 0,
-                borderRadius: 10,
-                opacity: 0,
-                zIndex: 3,
-                pointerEvents: 'none',
-                transformOrigin: 'top left',
-              }}
-            />
+            </AnimatePresence>
           </div>
-          <span className="stage-readout">FLIP · {duration} мс · ease-in-out · обложка 46×46 → 52×52</span>
         </div>
       </DemoStage>
       <div className="demo-controls" role="group" aria-label="Параметры демо">
-        <Param label="Длительность полёта" value={duration} min={150} max={1800} step={10} unit=" мс" onChange={setDuration} />
+        <Param
+          label="Длительность полёта"
+          value={duration}
+          min={150}
+          max={1800}
+          step={10}
+          unit=" мс"
+          onChange={setDuration}
+        />
         <span className="demo-note">
-          Обложка измеряется до и после рендера деталей, ставится в инвертированную позу и доигрывает движение в целевую точку; остальной список уходит в fade.
+          Нажмите на карточку — обложка перелетает в шапку деталей и увеличивается 46 → 52 px, остальной список уходит в fade. Кнопка «Назад» запускает обратный перелёт в свою ячейку списка.
         </span>
       </div>
     </div>
@@ -614,9 +491,16 @@ export function DemoT6Modal() {
 
   return (
     <div className="demo-card">
-      <DemoStage caption="Слой приходит ближе" tall label="Модальный слой: открытие и закрытие с обратной анимацией" hint="Кнопка, клик по фону или Escape закрывают слой — с обратной анимацией">
+      <DemoStage
+        caption="Слой приходит ближе"
+        tall
+        label="Модальный слой: открытие и закрытие с обратной анимацией"
+        hint="Кнопка, клик по фону или Escape закрывают слой — с обратной анимацией"
+        status={`фаза: ${phaseLabel} · закрытие за ${closeMode === 'animated' ? `${T6_MODAL_CLOSE_MS} мс` : '0 мс'}`}
+      >
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
-          <div className="mini-screen" style={{ display: 'flex', flexDirection: 'column' }}>
+          {/* Расширенный экран: попапу с кнопками нужно место */}
+          <div className="mini-screen is-wide" style={{ display: 'flex', flexDirection: 'column' }}>
             <div className="mini-screen-header">
               <span>Настройки</span>
             </div>
@@ -631,7 +515,7 @@ export function DemoT6Modal() {
                 type="button"
                 className="mini-item"
                 onClick={openLayer}
-                style={{ background: '#2997ff', borderColor: 'transparent', color: '#14141c', fontWeight: 700, textAlign: 'center' }}
+                style={{ background: '#ff3b00', borderColor: 'transparent', color: '#fff', fontWeight: 700, textAlign: 'center' }}
               >
                 Открыть слой
               </button>
@@ -664,7 +548,7 @@ export function DemoT6Modal() {
                     <button ref={closeBtnRef} type="button" onClick={closeLayer} style={t6MiniBtn}>
                       Закрыть
                     </button>
-                    <button type="button" onClick={closeLayer} style={{ ...t6MiniBtn, background: '#2997ff', borderColor: 'transparent', color: '#14141c' }}>
+                    <button type="button" onClick={closeLayer} style={{ ...t6MiniBtn, background: '#ff3b00', borderColor: 'transparent', color: '#fff' }}>
                       Применить
                     </button>
                   </div>
@@ -672,9 +556,6 @@ export function DemoT6Modal() {
               </div>
             )}
           </div>
-          <span className="stage-readout">
-            Фаза: {phaseLabel} · закрытие за {closeMode === 'animated' ? `${T6_MODAL_CLOSE_MS} мс` : '0 мс'}
-          </span>
         </div>
       </DemoStage>
       <div className="demo-controls" role="group" aria-label="Параметры демо">
@@ -965,7 +846,7 @@ export function DemoT6ReducedMotion() {
     const el = titleRef.current;
     if (!el) return;
     el.style.transition = 'none';
-    el.style.backgroundColor = 'rgba(41, 151, 255, 0.45)';
+    el.style.backgroundColor = 'rgba(255, 59, 0, 0.45)';
     void el.offsetWidth;
     el.style.transition = 'background-color 400ms ease-out';
     el.style.backgroundColor = 'transparent';
@@ -1077,7 +958,7 @@ export function DemoT6ReducedMotion() {
 
   return (
     <div className="demo-card">
-      <DemoStage caption="Один переход — три режима" tall label="Один переход в трёх режимах: полное движение, сокращённое, без движения" hint={modeHint}>
+      <DemoStage caption="Один переход — три режима" tall label="Один переход в трёх режимах: полное движение, сокращённое, без движения" hint={modeHint} status={`система сообщает: prefers-reduced-motion: ${prefersReduced ? 'reduce' : 'no-preference'}`}>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
           <div className="mini-screen" style={{ display: 'flex', flexDirection: 'column' }}>
             <div className="mini-screen-header">
@@ -1091,7 +972,7 @@ export function DemoT6ReducedMotion() {
                       key={it.title}
                       type="button"
                       className="mini-item"
-                      style={i === selected ? { borderColor: 'var(--stage-accent)', background: 'rgba(41, 151, 255, 0.14)' } : undefined}
+                      style={i === selected ? { borderColor: 'var(--stage-accent)', background: 'rgba(255, 59, 0, 0.14)' } : undefined}
                       onClick={() => setSelected(i)}
                     >
                       {it.title}
@@ -1101,7 +982,7 @@ export function DemoT6ReducedMotion() {
                     type="button"
                     className="mini-item"
                     onClick={openDetail}
-                    style={{ background: '#2997ff', borderColor: 'transparent', color: '#14141c', fontWeight: 700, textAlign: 'center' }}
+                    style={{ background: '#ff3b00', borderColor: 'transparent', color: '#fff', fontWeight: 700, textAlign: 'center' }}
                   >
                     Открыть детали
                   </button>
@@ -1126,7 +1007,6 @@ export function DemoT6ReducedMotion() {
               </div>
             </div>
           </div>
-          <span className="stage-readout">Система сообщает: prefers-reduced-motion: {prefersReduced ? 'reduce' : 'no-preference'}</span>
           <span className="stage-readout" style={{ maxWidth: 300, textAlign: 'center' }}>
             Во всех трёх режимах сохраняется понимание состояния: что открылось и куда вернуться
           </span>

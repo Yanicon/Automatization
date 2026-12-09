@@ -44,6 +44,8 @@ export interface DemoStageProps {
   caption?: string;
   /** Подсказка внизу сцены */
   hint?: string;
+  /** Живой статус (t, прогресс, фаза) — всегда по центру снизу сцены */
+  status?: ReactNode;
   tall?: boolean;
   short?: boolean;
   style?: CSSProperties;
@@ -52,7 +54,7 @@ export interface DemoStageProps {
   label?: string;
 }
 
-export function DemoStage({ children, caption, hint, tall, short, style, className, label }: DemoStageProps) {
+export function DemoStage({ children, caption, hint, status, tall, short, style, className, label }: DemoStageProps) {
   return (
     <div className={`demo-block${className ? ` ${className}` : ''}`}>
       {caption && <p className="demo-caption">{caption}</p>}
@@ -63,6 +65,13 @@ export function DemoStage({ children, caption, hint, tall, short, style, classNa
         aria-label={label ?? 'Интерактивная демонстрация анимации'}
       >
         {children}
+        {/* Живой статус демо: постоянный слот снизу по центру —
+            не смещается и не прыгает при обновлении значений */}
+        {status != null && (
+          <div className="stage-status" aria-hidden="true">
+            <span>{status}</span>
+          </div>
+        )}
       </div>
       {hint && <p className="demo-desc">{hint}</p>}
     </div>
@@ -218,15 +227,15 @@ export function StageReset({ onClick, label = 'Сбросить' }: { onClick: (
 
 /* ---------- Движущийся объект-заготовка ---------- */
 
-export function Ball({ size = 48, color = 'var(--stage-accent)', glow = true }: { size?: number; color?: string; glow?: boolean }) {
+export function Ball({ size = 48, color = 'var(--stage-accent)', glow = false, square = true }: { size?: number; color?: string; glow?: boolean; square?: boolean }) {
   return (
     <div
       style={{
         width: size,
         height: size,
-        borderRadius: '50%',
+        borderRadius: square ? '1px' : '50%',
         background: color,
-        boxShadow: glow ? '0 0 24px rgba(41, 151, 255, 0.45)' : undefined,
+        boxShadow: glow ? '0 0 24px rgba(255, 59, 0, 0.45)' : undefined,
         flexShrink: 0,
       }}
     />

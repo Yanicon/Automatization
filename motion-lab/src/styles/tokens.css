@@ -1,106 +1,116 @@
 /* ============================================================
-   Motion Lab — Design Tokens
-   Эстетика: Apple.com (product-page style).
+   PAIT Lab — Design Tokens
+   Эстетика: Brutalist / Raw (Working Format × Bandcamp)
+   по методологии Frontend-Design-SKILLS-for-AI.
 
    Правила, зашитые в токены:
-   - Светлая страница: белый фон, секционные плоскости #f5f5f7.
-   - Краска: почти чёрный #1d1d1f, вторичный #6e6e73.
-   - Один акцент — системный синий #0071e3 (кнопки, ссылки, fill).
-   - Семантика: зелёный #34c759, оранжевый #ff9f0a, красный #ff3b30.
-   - Пилюльные кнопки, мягкие радиусы 12/18, деликатные тени.
-   - Типографика: системный стек SF Pro + Inter/Golos для веба,
-     крупные плотные заголовки с отрицательным трекингом.
-   - Тёмные демо-сцены — «Pro-секции» Apple: чёрный фон, #f5f5f7
-     краска, голубой акцент #2997ff.
+   - Бумага #f6f4ef и чистый белый; чернила #0a0a0a.
+   - ОДИН акцент — электрический красно-оранжевый #ff3b00,
+     используется как знак препинания, не как фон.
+   - Острые углы: радиусы 0. Пилюля — только функциональная
+     (слайдеры, точки-маркеры).
+   - Градиентов нет. Стекла нет (backdrop-filter запрещён).
+   - Тени нет — структуру несут жёсткие линии 1.5–2px.
+     Исключения: модалка/тост (жёсткая офсет-тень).
+   - Типографика: Unbounded — дисплейный шрифт заголовков,
+     Inter/Golos — текст, IBM Plex Mono — метаданные капсом.
+   - Тёмные демо-сцены — чёрные «платы» #0a0a0a с сеткой.
    ============================================================ */
 
 :root {
   /* ---------- Поверхности ---------- */
-  --bg: #ffffff;
+  --bg: #f6f4ef;                   /* тёплая бумага */
   --bg-elevated: #ffffff;
-  --bg-alt: #f5f5f7;               /* секционный серый Apple */
+  --bg-alt: #edeae2;               /* секционные плоскости */
   --surface: #ffffff;
-  --surface-sunken: #f5f5f7;
-  --surface-2: #f5f5f7;            /* совместимость со старыми стилями */
-  --surface-3: #f5f5f7;            /* совместимость со старыми стилями */
+  --surface-sunken: #edeae2;
+  --surface-2: #edeae2;            /* совместимость со старыми стилями */
+  --surface-3: #edeae2;            /* совместимость со старыми стилями */
 
   /* ---------- Краска ---------- */
-  --text: #1d1d1f;
-  --text-secondary: #424245;       /* читаемая вторичная краска */
-  --text-tertiary: #6e6e73;        /* микроподписи, 4.6:1 на белом */
-  --ink-muted: #424245;
-  --ink-subtle: #6e6e73;
+  --text: #0a0a0a;
+  --text-secondary: #3d3d38;
+  --text-tertiary: #66665e;        /* микроподписи, 4.9:1 на бумаге */
+  --ink-muted: #3d3d38;
+  --ink-subtle: #66665e;
 
-  /* ---------- Акцент: системный синий ---------- */
-  --accent: #0071e3;
-  --accent-strong: #0060c9;        /* hover/нажатие */
-  --accent-soft: rgba(0, 113, 227, 0.09);
-  --accent-grad: #0071e3;          /* легаси-токен: плоская краска */
+  /* ---------- Акцент: электрический красный ---------- */
+  --accent: #ff3b00;               /* заливки, крупные элементы */
+  --accent-strong: #cc2f00;        /* текст акцентом на светлом, hover */
+  --accent-soft: rgba(255, 59, 0, 0.08);
+  --accent-grad: #ff3b00;          /* легаси-токен: плоская краска */
 
-  /* ---------- Линии ---------- */
-  --border: rgba(0, 0, 0, 0.1);
-  --border-strong: rgba(0, 0, 0, 0.22);
-  --hairline: rgba(0, 0, 0, 0.08);
+  /* ---------- Линии: жёсткие ---------- */
+  --border: rgba(10, 10, 10, 0.18);
+  --border-strong: rgba(10, 10, 10, 0.6);
+  --hairline: rgba(10, 10, 10, 0.14);
+  --rule: #0a0a0a;                 /* конструктивные линии 1.5–2px */
 
   /* ---------- Семантика ---------- */
-  --success: #34c759;
-  --success-soft: rgba(52, 199, 89, 0.12);
-  --error: #ff3b30;
-  --error-soft: rgba(255, 59, 48, 0.1);
-  --warning: #b25000;
-  --warning-soft: rgba(255, 159, 10, 0.14);
+  --success: #0a8a4a;
+  --success-soft: rgba(10, 138, 74, 0.1);
+  --error: #d32000;
+  --error-soft: rgba(211, 32, 0, 0.09);
+  --warning: #8a4d00;
+  --warning-soft: rgba(255, 159, 10, 0.16);
 
-  /* ---------- Тёмная сцена демо («Pro-секция») ---------- */
-  --stage-bg: #000000;
-  --stage-grid: rgba(255, 255, 255, 0.045);
-  --stage-text: #f5f5f7;
-  --stage-muted: rgba(245, 245, 247, 0.6);
-  --stage-accent: #2997ff;         /* голубой акцент тёмных секций Apple */
-  --stage-surface: rgba(255, 255, 255, 0.07);
-  --stage-border: rgba(255, 255, 255, 0.16);
+  /* ---------- Тёмная сцена демо («плата») ---------- */
+  --stage-bg: #0a0a0a;
+  --stage-grid: rgba(244, 241, 235, 0.05);
+  --stage-text: #f4f1eb;
+  --stage-muted: rgba(244, 241, 235, 0.62);
+  --stage-accent: #ff3b00;
+  --stage-surface: rgba(244, 241, 235, 0.07);
+  --stage-border: rgba(244, 241, 235, 0.18);
 
   /* ---------- Слайдеры ---------- */
-  --range-track: rgba(120, 120, 128, 0.28);
+  --range-track: rgba(10, 10, 10, 0.2);
 
-  /* ---------- Типографика ---------- */
-  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text',
-          'Inter Variable', 'Golos Text Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --font-display: var(--font);
-  --font-mono: 'SF Mono', ui-monospace, 'IBM Plex Mono', 'SFMono-Regular', Menlo, monospace;
+  /* ---------- Типографика ----------
+     Display: Unbounded (как в логотипе PAIT) — только заголовки.
+     Text: Inter Variable / Golos Text — основной текст.
+     Mono: IBM Plex Mono — метаданные, индексы, капс-подписи. */
+  --font: 'Inter Variable', 'Golos Text Variable', -apple-system,
+          BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-display: 'Unbounded Variable', 'Inter Variable', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
-  --fs-hero: clamp(2.6rem, 5vw, 3.75rem);     /* 60px герой */
-  --fs-h1: clamp(2rem, 3.6vw, 2.75rem);       /* 44px */
-  --fs-h2: clamp(1.45rem, 2.4vw, 1.75rem);    /* 28px */
-  --fs-h3: 1.3rem;
-  --fs-body: 1.0625rem;                        /* 17px — базовый Apple */
-  --fs-small: 0.875rem;                        /* 14px */
-  --fs-micro: 0.75rem;                         /* 12px */
+  /* Unbounded шире и выше Inter — размеры заголовков умеренные */
+  --fs-hero: clamp(2.05rem, 4.4vw, 3.15rem);
+  --fs-h1: clamp(1.65rem, 3vw, 2.15rem);
+  --fs-h2: clamp(1.28rem, 2.2vw, 1.55rem);
+  --fs-h3: 1.12rem;
+  --fs-body: 1rem;
+  --fs-small: 0.875rem;
+  --fs-micro: 0.75rem;
 
-  --lh-tight: 1.07;
+  --lh-tight: 1.14;
   --lh-body: 1.55;
 
-  --track-tight: -0.02em;
-  --track-caps: 0.01em;
+  --track-tight: -0.01em;
+  --track-caps: 0.08em;
 
   /* ---------- Интервалы ---------- */
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
   --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px; --sp-9: 96px;
 
-  /* ---------- Радиусы: мягкие, Apple ---------- */
-  --r-sm: 8px;
-  --r-md: 12px;
-  --r-lg: 18px;
-  --r-xl: 24px;
-  --r-pill: 980px;
+  /* ---------- Радиусы: RAW — острые углы ----------
+     Пилюля остаётся только для функциональных форм:
+     бегунок слайдера, точки-маркеры, переключатель. */
+  --r-sm: 0px;
+  --r-md: 0px;
+  --r-lg: 0px;
+  --r-xl: 0px;
+  --r-pill: 999px;
 
-  /* ---------- Тени: деликатные ---------- */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
-  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.08);
-  --shadow-lg: 0 16px 44px rgba(0, 0, 0, 0.14);
-  --shadow-accent: 0 8px 24px rgba(0, 113, 227, 0.28);
+  /* ---------- Тени: жёсткая офсет-тень только у плавающих слоёв ---------- */
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: 8px 8px 0 rgba(10, 10, 10, 1);
+  --shadow-accent: none;
 
   /* ---------- Motion ---------- */
-  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-standard: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-gentle: cubic-bezier(0.25, 0.1, 0.25, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --t-fast: 140ms;

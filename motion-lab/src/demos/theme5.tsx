@@ -33,20 +33,18 @@ export function DemoT5CardAppear() {
       <DemoStage
         caption="Появление карточки"
         hint={isFly ? '«Вылет»: линейная кривая и scale 0.85 — заметьте удар в финале' : 'Пунктирная рамка — финальное место карточки'}
+        status={isFly ? 'дистанция 140 px · scale 0.85 · linear' : `translateY ${Math.round(ty)} px · opacity ${opacity.toFixed(2)}`}
       >
         <div style={{ position: 'relative', width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <div style={{ position: 'absolute', width: 240, height: 140, borderRadius: 14, border: '1px dashed rgba(255,255,255,0.28)' }} />
+          <div style={{ position: 'absolute', width: 240, height: 140, borderRadius: 0, border: '1px dashed rgba(244,241,235,0.28)' }} />
           <div className="stage-box" style={{ width: 240, height: 140, opacity, transform: `translateY(${ty}px) scale(${scale})` }}>
             <div className="stage-card" style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', gap: 9, justifyContent: 'center' }}>
               <span style={{ fontSize: '0.92rem', fontWeight: 700, color: 'var(--stage-text)' }}>Сводка за неделю</span>
-              <span style={{ width: '72%', height: 7, borderRadius: 4, background: 'rgba(41,151,255,0.55)' }} />
-              <span style={{ width: '54%', height: 6, borderRadius: 3, background: 'rgba(255,255,255,0.22)' }} />
-              <span style={{ width: '63%', height: 6, borderRadius: 3, background: 'rgba(255,255,255,0.22)' }} />
+              <span style={{ width: '72%', height: 7, borderRadius: 0, background: 'rgba(255,59,0,0.55)' }} />
+              <span style={{ width: '54%', height: 6, borderRadius: 0, background: 'rgba(244,241,235,0.22)' }} />
+              <span style={{ width: '63%', height: 6, borderRadius: 0, background: 'rgba(244,241,235,0.22)' }} />
             </div>
           </div>
-          <span className="stage-readout" style={{ position: 'absolute', right: 18, top: 44, fontVariantNumeric: 'tabular-nums' }}>
-            {isFly ? 'дистанция 140 px · scale 0.85 · linear' : `translateY ${Math.round(ty)} px · opacity ${opacity.toFixed(2)}`}
-          </span>
         </div>
       </DemoStage>
       <div className="demo-controls" role="group" aria-label="Параметры демо">

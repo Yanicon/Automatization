@@ -117,7 +117,7 @@ export function Studio() {
       {/* Фиксированная шапка */}
       <header className="topbar">
         <div className="topbar-inner">
-          <button type="button" className="topbar-logo" onClick={backToCourse} aria-label="Motion Lab — к странице уроков">
+          <button type="button" className="topbar-logo" onClick={backToCourse} aria-label="PAIT Lab — к странице уроков">
             <LogoMark size={28} />
             <Wordmark />
           </button>
@@ -229,7 +229,7 @@ export function Studio() {
 
       <footer className="footer">
         <div className="footer-inner">
-          <span>Motion Lab — интерактивная платформа по анимации в интерфейсах</span>
+          <span>PAIT Lab — интерактивная платформа по анимации в интерфейсах</span>
           <span>6 тем · 30 уроков · прогресс хранится в вашем браузере</span>
         </div>
       </footer>

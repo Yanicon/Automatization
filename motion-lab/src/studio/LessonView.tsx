@@ -184,6 +184,16 @@ export function LessonView({ lesson, onOpenLesson, onBack }: LessonViewProps) {
           <p className="task-goal">{lesson.task.goal}</p>
           {lesson.task.toolNote && <p className="task-toolnote small muted">{lesson.task.toolNote}</p>}
 
+          {/* Общая рекомендация ко всем заданиям курса */}
+          <div className="task-interface-note">
+            <b className="small">Лучше всего — на вашем интерфейсе</b>
+            <p className="small">
+              Для лучшей практики желательно использовать ваши текущие интерфейсы и экраны: так приёмы урока сразу
+              встроятся в живой проект, а не останутся упражнением. Своего экрана под рукой нет — повторите пример из
+              демо и перенесите принцип на свою задачу позже.
+            </p>
+          </div>
+
           <div>
             <p className="spec-title">Условия и ограничения</p>
             <ul className="stack gap-2 small task-list">
@@ -238,12 +248,19 @@ export function LessonView({ lesson, onOpenLesson, onBack }: LessonViewProps) {
             <div className="agent-head">
               <div className="stack gap-2">
                 <b className="small">Быстрый путь: Figma Agents</b>
-                <span className="micro muted">Ручная настройка — не единственный способ. Откройте в Figma панель Agents, вставьте запрос — агент соберёт каркас, а параметры вы донастроите вручную.</span>
+                <span className="micro muted">
+                  Ручная настройка — не единственный способ. Откройте в Figma панель Agents, вставьте запрос — агент
+                  соберёт каркас, а параметры вы донастроите вручную.
+                </span>
               </div>
               <Button variant="secondary" size="sm" onClick={copyAgentsPrompt} aria-label="Скопировать запрос для Figma Agents">
                 {copied ? 'Скопировано ✓' : 'Копировать запрос'}
               </Button>
             </div>
+            <p className="agent-note micro">
+              Это примерный промт — его можно и нужно доработать: подставьте свой экран, размеры, длительности и
+              формулировки под вашу задачу.
+            </p>
             <pre className="agent-prompt">{lesson.task.agentsPrompt}</pre>
           </div>
 

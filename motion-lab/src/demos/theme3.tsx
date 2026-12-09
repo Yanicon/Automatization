@@ -54,7 +54,7 @@ export const DemoT3HoverPress: FC = () => {
     : hovered
       ? '0 16px 34px rgba(94, 92, 230, 0.5)'
       : '0 8px 20px rgba(94, 92, 230, 0.28)';
-  const ring = focused ? ', 0 0 0 4px rgba(41, 151, 255, 0.35)' : '';
+  const ring = focused ? ', 0 0 0 4px rgba(255, 59, 0, 0.35)' : '';
   const transform = pressed
     ? `translateY(0) scale(${compress.toFixed(2)})`
     : hovered
@@ -81,6 +81,7 @@ export const DemoT3HoverPress: FC = () => {
         caption="Состояния кнопки в реальном времени"
         hint="Наведите курсор и нажмите кнопку · клавиша Tab переводит фокус"
         label="Демонстрация состояний кнопки: idle, hover, active, focus"
+        status={`transform: ${transform} · ${dur} мс`}
       >
         <div
           style={{
@@ -122,7 +123,7 @@ export const DemoT3HoverPress: FC = () => {
                 key={r.key}
                 className="state-row"
                 style={{
-                  background: r.on ? 'rgba(41, 151, 255, 0.14)' : 'transparent',
+                  background: r.on ? 'rgba(255, 59, 0, 0.14)' : 'transparent',
                   borderRadius: 8,
                   padding: '5px 10px',
                   transition: 'background 120ms',
@@ -134,9 +135,6 @@ export const DemoT3HoverPress: FC = () => {
             ))}
           </div>
         </div>
-        <span className="stage-readout" style={{ position: 'absolute', right: 18, bottom: 34 }}>
-          transform: {transform} · {dur} мс
-        </span>
       </DemoStage>
       <div className="demo-controls" role="group" aria-label="Параметры демо">
         <Param label="Подъём при hover" value={lift} min={0} max={14} step={1} onChange={setLift} format={(v) => `${Math.round(v)} px`} />
@@ -429,7 +427,7 @@ export const DemoT3SuccessError: FC = () => {
                 key={c.key}
                 className="state-row"
                 style={{
-                  background: c.on ? 'rgba(41, 151, 255, 0.14)' : 'transparent',
+                  background: c.on ? 'rgba(255, 59, 0, 0.14)' : 'transparent',
                   borderRadius: 8,
                   padding: '5px 10px',
                   transition: 'background 120ms',
@@ -478,7 +476,7 @@ interface Spark {
   size: number;
 }
 
-const SPARK_COLORS = ['#ff5c7a', '#ffd166', '#2997ff', '#64c8ff'];
+const SPARK_COLORS = ['#ff5c7a', '#ffd166', '#ff3b00', '#f4f1eb'];
 const HEART_PATH =
   'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z';
 
@@ -592,6 +590,7 @@ export const DemoT3Micro: FC = () => {
         caption="Триггер → правило → feedback → результат"
         hint="Нажмите сердце, затем снимите лайк повторным кликом"
         label="Демонстрация микроинтеракции лайка: сжатие, заливка сердца, пружинный пульс, счётчик и искры"
+        status={`пульс ${pulseDur} мс · искры ${sparksOn ? 'вкл' : 'выкл'}`}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 40, width: '100%' }}>
           <div style={{ position: 'relative' }}>
@@ -695,9 +694,6 @@ export const DemoT3Micro: FC = () => {
             <span className="stage-readout">{liked ? 'лайков · сердце залито' : 'лайков · контур'}</span>
           </div>
         </div>
-        <span className="stage-readout" style={{ position: 'absolute', right: 18, bottom: 34 }}>
-          пульс {pulseDur} мс · искры {sparksOn ? 'вкл' : 'выкл'}
-        </span>
       </DemoStage>
       <div className="demo-controls" role="group" aria-label="Параметры демо">
         <Param label="Длительность пульса" value={pulseDur} min={150} max={1200} step={10} onChange={setPulseDur} format={(v) => `${Math.round(v)} мс`} />

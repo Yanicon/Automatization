@@ -27,7 +27,12 @@ export function DemoT1Motion() {
 
   return (
     <div className="demo-card">
-      <DemoStage caption="Один объект · четыре свойства" tall hint="Объект одновременно меняет позицию, масштаб, прозрачность и цвет. Выключайте чипы под сценой — и вы увидите, какой вклад каждое свойство вносит в общее движение.">
+      <DemoStage
+        caption="Один объект · четыре свойства"
+        tall
+        hint="Объект одновременно меняет позицию, масштаб, прозрачность и цвет. Выключайте чипы под сценой — и вы увидите, какой вклад каждое свойство вносит в общее движение."
+        status={`t = ${(clock.t / 1000).toFixed(2)} с · прогресс ${(e * 100).toFixed(0)}%`}
+      >
         <div style={{ position: 'relative', width: '100%', height: '100%', display: 'flex', alignItems: 'center' }}>
           <div
             className="stage-box"
@@ -39,11 +44,8 @@ export function DemoT1Motion() {
               opacity: propsOn.opacity ? 0.25 + e * 0.75 : 1,
             }}
           >
-            <Ball size={54} color={propsOn.color ? mixColor(e) : '#2997ff'} />
+            <Ball size={54} color={propsOn.color ? mixColor(e) : '#ff3b00'} />
           </div>
-          <span className="stage-readout" style={{ position: 'absolute', right: 18, top: 40 }}>
-            t = {(clock.t / 1000).toFixed(2)} с · прогресс {(e * 100).toFixed(0)}%
-          </span>
         </div>
       </DemoStage>
       <div className="demo-controls" role="group" aria-label="Параметры демо">
@@ -133,7 +135,7 @@ export function DemoT1Keyframes() {
           {/* Шкала времени с маркером */}
           <div style={{ position: 'absolute', left: '6%', right: '12%', bottom: 36 }}>
             <div style={{ height: 3, borderRadius: 3, background: 'rgba(255,255,255,0.15)', position: 'relative' }}>
-              <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${t * 100}%`, background: '#2997ff', borderRadius: 3 }} />
+              <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${t * 100}%`, background: '#ff3b00', borderRadius: 3 }} />
               <span style={{ position: 'absolute', left: `${t * 100}%`, top: '50%', transform: 'translate(-50%,-50%)', width: 11, height: 11, borderRadius: '50%', background: '#fff' }} />
               {[50].map((p) => (
                 <span key={p} style={{ position: 'absolute', left: `${p}%`, top: -4, width: 1.5, height: 11, background: 'rgba(255,255,255,0.35)' }} />

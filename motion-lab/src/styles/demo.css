@@ -18,7 +18,7 @@
 .stage-card {
   background: var(--stage-surface);
   border: 1px solid var(--stage-border);
-  border-radius: var(--r-md);
+  border-radius: 0;
   color: var(--stage-text);
   padding: 14px 18px;
 }
@@ -28,8 +28,8 @@
   position: absolute;
   width: 6px;
   height: 6px;
-  border-radius: 50%;
-  background: rgba(41, 151, 255, 0.4);
+  border-radius: 0;
+  background: rgba(255, 59, 0, 0.42);
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
@@ -47,14 +47,13 @@
 
 .curve-path {
   fill: none;
-  stroke: #2997ff;
+  stroke: #ff3b00;
   stroke-width: 2.5;
   stroke-linecap: round;
 }
 
 .curve-marker {
   fill: #fff;
-  filter: drop-shadow(0 0 6px rgba(41, 151, 255, 0.8));
 }
 
 .curve-handle {
@@ -69,22 +68,22 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  border: none;
-  border-radius: var(--r-pill);
+  border: 1.5px solid var(--stage-text);
+  border-radius: 0;
   font-weight: 600;
   font-size: 0.95rem;
   padding: 15px 30px;
-  color: #fff;
-  background: #0071e3;
-  transition: transform 160ms var(--ease-standard), box-shadow 160ms var(--ease-standard),
-    background 160ms var(--ease-standard), opacity 160ms;
+  color: var(--stage-text);
+  background: transparent;
+  transition: transform 160ms var(--ease-standard), background 160ms var(--ease-standard),
+    color 160ms var(--ease-standard), opacity 160ms;
   position: relative;
   overflow: hidden;
   user-select: none;
 }
 
 .demo-btn:focus-visible {
-  outline: 3px solid rgba(41, 151, 255, 0.7);
+  outline: 2px solid rgba(255, 59, 0, 0.85);
   outline-offset: 3px;
 }
 
@@ -96,9 +95,9 @@
 .demo-btn .demo-spin {
   width: 16px;
   height: 16px;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.35);
-  border-top-color: #fff;
+  border-radius: 0;
+  border: 2px solid rgba(244, 241, 235, 0.35);
+  border-top-color: var(--stage-text);
   animation: spin 0.8s linear infinite;
 }
 
@@ -143,26 +142,41 @@
 .state-row .led {
   width: 8px;
   height: 8px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.18);
+  border-radius: 0;
+  background: rgba(244, 241, 235, 0.18);
   transition: background 120ms, box-shadow 120ms;
 }
 
 .state-row .led.on {
-  background: #2997ff;
-  box-shadow: 0 0 10px rgba(41, 151, 255, 0.9);
+  background: #ff3b00;
+  box-shadow: none;
 }
 
 /* Мини-экран для переходов (тема 6) */
 .mini-screen {
   width: 200px;
   height: 340px;
-  border-radius: 22px;
+  border-radius: 0;
   background: #141416;
   border: 1px solid var(--stage-border);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  box-shadow: none;
+  outline: 1px solid rgba(244, 241, 235, 0.12);
+  outline-offset: 5px;
   overflow: hidden;
   position: relative;
+  flex-shrink: 0;
+}
+
+/* Расширенный экран: для сцен, где внутри попап с кнопками */
+.mini-screen.is-wide {
+  width: 320px;
+}
+
+/* Слой экрана внутри мини-экрана (shared element, переходы) */
+.t6-layer {
+  position: absolute;
+  inset: 0;
+  background: #1a1a22;
 }
 
 .mini-screen-header {
@@ -186,7 +200,7 @@
 .mini-item {
   background: var(--stage-surface);
   border: 1px solid var(--stage-border);
-  border-radius: 10px;
+  border-radius: 0;
   padding: 10px 12px;
   font-size: 0.78rem;
   color: var(--stage-text);
@@ -196,7 +210,7 @@
   transition: background 140ms;
 }
 
-.mini-item:hover { background: rgba(255, 255, 255, 0.1); }
+.mini-item:hover { background: rgba(244, 241, 235, 0.12); }
 
 /* Модалка внутри сцены */
 .scene-modal-overlay {
@@ -210,11 +224,10 @@
 }
 
 .scene-modal {
-  width: min(320px, 84%);
+  width: min(300px, 88%);
   background: #1c1c1e;
   border: 1px solid var(--stage-border);
-  border-radius: 18px;
-  padding: 22px;
+  border-radius: 0;
+  padding: 20px;
   color: var(--stage-text);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
 }

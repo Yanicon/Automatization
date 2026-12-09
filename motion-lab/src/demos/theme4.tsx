@@ -64,6 +64,7 @@ export const DemoT4Morph: FC = () => {
         caption="Морфинг menu → close"
         hint="Три линии остаются тем же объектом — меняется только transform"
         label="Демонстрация морфинга иконки меню в крестик"
+        status={`${open ? 'close' : 'menu'} · ${duration} мс · ${easing}${reduced ? ' · reduced motion' : ''}`}
       >
         <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <button
@@ -107,10 +108,6 @@ export const DemoT4Morph: FC = () => {
             </svg>
           </button>
         </div>
-        <span className="stage-readout" style={{ position: 'absolute', right: 18, top: 14 }}>
-          {open ? 'close' : 'menu'} · {duration} мс · {easing}
-          {reduced ? ' · reduced motion' : ''}
-        </span>
       </DemoStage>
       <div className="demo-controls" role="group" aria-label="Параметры демо">
         <button type="button" className="stage-chip" onClick={play} aria-label="Проиграть переход автоматически">
@@ -191,7 +188,7 @@ export const DemoT4Stroke: FC = () => {
           viewBox="0 0 24 24"
           fill="none"
           aria-hidden="true"
-          style={{ color: focused ? '#2997ff' : 'rgba(255, 255, 255, 0.55)', flexShrink: 0 }}
+          style={{ color: focused ? '#ff3b00' : 'rgba(255, 255, 255, 0.55)', flexShrink: 0 }}
         >
           <circle
             ref={withRefs ? circleRef : null}
@@ -642,6 +639,7 @@ export const DemoT4System: FC = () => {
         caption="Набор иконок: единый язык против хаоса"
         hint={hint}
         label="Сравнение системного и хаотичного наборов иконок"
+        status={`${mode === 'unified' ? 'режим A · единый язык' : 'режим B · хаос'} · t = ${(clock.t / 1000).toFixed(2)} с`}
       >
         <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <div style={{ display: 'flex', gap: 26 }}>
@@ -675,9 +673,6 @@ export const DemoT4System: FC = () => {
             ))}
           </div>
         </div>
-        <span className="stage-readout" style={{ position: 'absolute', right: 18, top: 14 }}>
-          {mode === 'unified' ? 'Режим A · единый язык' : 'Режим B · хаос'} · t = {(clock.t / 1000).toFixed(2)} с
-        </span>
       </DemoStage>
       <div className="demo-controls" role="group" aria-label="Параметры демо">
         <button type="button" className="stage-chip" onClick={launch} aria-label="Анимировать все иконки одновременно">
