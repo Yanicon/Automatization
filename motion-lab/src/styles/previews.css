@@ -107,6 +107,10 @@
 /* --- Тема 5: stagger карточек --- */
 .tp-blocks { gap: 8px; align-items: center; }
 
+/* В маленьких превью тем уменьшаем композиты, чтобы всё влезало целиком */
+.topic-visual .tp-blocks { transform: scale(0.8); }
+.topic-visual .tp-screens { transform: scale(0.68); }
+
 .tp-card {
   width: 30px;
   height: 44px;

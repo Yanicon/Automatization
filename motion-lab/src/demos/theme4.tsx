@@ -120,7 +120,7 @@ export const DemoT4Morph: FC = () => {
           label="Длительность"
           value={duration}
           min={150}
-          max={800}
+          max={1200}
           step={10}
           onChange={setDuration}
           format={(v) => `${Math.round(v)} мс`}
@@ -429,7 +429,7 @@ export const DemoT4Heart: FC = () => {
           label="Длительность всплеска"
           value={burstMs}
           min={300}
-          max={1200}
+          max={1500}
           step={20}
           onChange={setBurstMs}
           format={(v) => `${Math.round(v)} мс`}
@@ -547,7 +547,7 @@ export const DemoT4OutlineFilled: FC = () => {
           label="Длительность (не влияет на «Скачок» по замыслу)"
           value={duration}
           min={150}
-          max={1000}
+          max={1400}
           step={10}
           onChange={setDuration}
           format={(v) => `${Math.round(v)} мс`}
@@ -696,7 +696,7 @@ export const DemoT4System: FC = () => {
           label="Базовая длительность (режим A)"
           value={base}
           min={150}
-          max={600}
+          max={900}
           step={10}
           onChange={setBase}
           format={(v) => `${Math.round(v)} мс`}

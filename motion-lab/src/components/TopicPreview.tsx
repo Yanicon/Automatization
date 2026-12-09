@@ -58,7 +58,7 @@ export function TopicPreview({ kind }: { kind: 'ball' | 'curve' | 'button' | 'ic
       );
     case 'screens':
       return (
-        <div className="tp tp-center" aria-hidden="true">
+        <div className="tp tp-center tp-screens" aria-hidden="true">
           <span className="tp-screen">
             <span className="tp-screen-hero" />
             <span className="tp-screen-line" />

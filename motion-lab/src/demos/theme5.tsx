@@ -67,7 +67,7 @@ export function DemoT5CardAppear() {
             label="Дистанция"
             value={distance}
             min={4}
-            max={80}
+            max={120}
             step={1}
             onChange={(v) => { setDistance(v); clock.replay(); }}
             format={(v) => `${Math.round(v)} px`}
@@ -77,7 +77,7 @@ export function DemoT5CardAppear() {
           label="Длительность"
           value={duration}
           min={150}
-          max={1000}
+          max={1600}
           step={10}
           onChange={(v) => { setDuration(v); clock.replay(); }}
           format={(v) => `${Math.round(v)} мс`}
@@ -145,8 +145,8 @@ export function DemoT5Stagger() {
         <StageChip on={waveOn} onClick={() => setWaveOn((v) => !v)} title="Подсвечивать строку, которая анимируется прямо сейчас">
           Показать волну
         </StageChip>
-        <Param label="Интервал stagger" value={stagger} min={0} max={200} step={5} onChange={setStagger} format={(v) => `${Math.round(v)} мс`} />
-        <Param label="Длительность элемента" value={itemDur} min={150} max={800} step={10} onChange={setItemDur} format={(v) => `${Math.round(v)} мс`} />
+        <Param label="Интервал stagger" value={stagger} min={0} max={400} step={5} onChange={setStagger} format={(v) => `${Math.round(v)} мс`} />
+        <Param label="Длительность элемента" value={itemDur} min={150} max={1200} step={10} onChange={setItemDur} format={(v) => `${Math.round(v)} мс`} />
       </div>
     </div>
   );
@@ -236,8 +236,8 @@ export function DemoT5Hierarchy() {
           value={mode}
           onChange={setMode}
         />
-        <Param label="Базовый интервал" value={step} min={40} max={300} step={5} onChange={setStep} format={(v) => `${Math.round(v)} мс`} />
-        <Param label="Длительность элемента" value={itemDur} min={150} max={700} step={10} onChange={setItemDur} format={(v) => `${Math.round(v)} мс`} />
+        <Param label="Базовый интервал" value={step} min={40} max={500} step={5} onChange={setStep} format={(v) => `${Math.round(v)} мс`} />
+        <Param label="Длительность элемента" value={itemDur} min={150} max={1100} step={10} onChange={setItemDur} format={(v) => `${Math.round(v)} мс`} />
       </div>
     </div>
   );
@@ -342,7 +342,7 @@ export function DemoT5Accordion() {
         </div>
       </DemoStage>
       <div className="demo-controls" role="group" aria-label="Параметры демо">
-        <Param label="Длительность" value={dur} min={150} max={800} step={10} onChange={setDur} format={(v) => `${Math.round(v)} мс`} />
+        <Param label="Длительность" value={dur} min={150} max={1400} step={10} onChange={setDur} format={(v) => `${Math.round(v)} мс`} />
         <Segmented
           ariaLabel="Кривая раскрытия"
           options={[
@@ -467,7 +467,7 @@ export function DemoT5Reorder() {
           value={speed}
           onChange={setSpeed}
         />
-        <Param label="Длительность FLIP" value={dur} min={200} max={1000} step={10} onChange={setDur} format={(v) => `${Math.round(v)} мс`} />
+        <Param label="Длительность FLIP" value={dur} min={200} max={1400} step={10} onChange={setDur} format={(v) => `${Math.round(v)} мс`} />
         <StageReset
           onClick={() => {
             firstRects.current = null;

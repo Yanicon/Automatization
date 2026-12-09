@@ -27,7 +27,7 @@ export function DemoT1Motion() {
 
   return (
     <div className="demo-card">
-      <DemoStage caption="Один объект · четыре свойства" tall>
+      <DemoStage caption="Один объект · четыре свойства" tall hint="Объект одновременно меняет позицию, масштаб, прозрачность и цвет. Выключайте чипы под сценой — и вы увидите, какой вклад каждое свойство вносит в общее движение.">
         <div style={{ position: 'relative', width: '100%', height: '100%', display: 'flex', alignItems: 'center' }}>
           <div
             className="stage-box"
@@ -52,7 +52,7 @@ export function DemoT1Motion() {
         <StageChip on={propsOn.scale} onClick={() => setPropsOn((s) => ({ ...s, scale: !s.scale }))}>Масштаб</StageChip>
         <StageChip on={propsOn.opacity} onClick={() => setPropsOn((s) => ({ ...s, opacity: !s.opacity }))}>Прозрачность</StageChip>
         <StageChip on={propsOn.color} onClick={() => setPropsOn((s) => ({ ...s, color: !s.color }))}>Цвет</StageChip>
-        <Param label="Длительность" value={duration} min={150} max={2000} step={20} onChange={setDuration} format={(v) => `${Math.round(v)} мс`} />
+        <Param label="Длительность" value={duration} min={150} max={2500} step={50} onChange={setDuration} format={(v) => `${Math.round(v)} мс`} />
       </div>
     </div>
   );
@@ -204,7 +204,7 @@ export function DemoT1Duration() {
       </DemoStage>
       <div className="demo-controls" role="group" aria-label="Параметры демо">
         <PlaybackBar clock={clock} />
-        <Param label="Задержка (delay)" value={delay} min={0} max={600} step={10} onChange={setDelay} format={(v) => `${Math.round(v)} мс`} />
+        <Param label="Задержка (delay)" value={delay} min={0} max={1200} step={20} onChange={setDelay} format={(v) => `${Math.round(v)} мс`} />
       </div>
     </div>
   );
@@ -257,11 +257,11 @@ export function DemoT1Distance() {
         <button type="button" className="play-btn" onClick={() => clock.replay()} aria-label="Повторить появление">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 2.6c0-.8.9-1.3 1.6-.9l7 4.6c.6.4.6 1.3 0 1.7l-7 4.6c-.7.5-1.6 0-1.6-.9V2.6z" /></svg>
         </button>
-        <span className="micro muted" style={{ fontVariantNumeric: 'tabular-nums', minWidth: 64 }}>
+        <span className="micro muted playback-time" style={{ fontVariantNumeric: 'tabular-nums', minWidth: 64 }}>
           {(t / 1000).toFixed(2)} с
         </span>
         <Param label="Дистанция правой карточки" value={distance} min={40} max={240} step={4} onChange={(v) => { setDistance(v); clock.replay(); }} format={(v) => `${Math.round(v)} px`} />
-        <Param label="Длительность" value={duration} min={150} max={1000} step={20} onChange={(v) => { setDuration(v); clock.replay(); }} format={(v) => `${Math.round(v)} мс`} />
+        <Param label="Длительность" value={duration} min={150} max={1500} step={20} onChange={(v) => { setDuration(v); clock.replay(); }} format={(v) => `${Math.round(v)} мс`} />
       </div>
     </div>
   );
@@ -322,7 +322,7 @@ export function DemoT1Combine() {
         <StageChip on={propsOn.pos} onClick={() => setPropsOn((s) => ({ ...s, pos: !s.pos }))}>Позиция</StageChip>
         <StageChip on={propsOn.opacity} onClick={() => setPropsOn((s) => ({ ...s, opacity: !s.opacity }))}>Opacity</StageChip>
         <StageChip on={propsOn.scale} onClick={() => setPropsOn((s) => ({ ...s, scale: !s.scale }))}>Scale</StageChip>
-        <Param label="Длительность" value={duration} min={300} max={1400} step={20} onChange={setDuration} format={(v) => `${Math.round(v)} мс`} />
+        <Param label="Длительность" value={duration} min={300} max={1800} step={20} onChange={setDuration} format={(v) => `${Math.round(v)} мс`} />
       </div>
     </div>
   );

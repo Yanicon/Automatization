@@ -139,9 +139,9 @@ export const DemoT3HoverPress: FC = () => {
         </span>
       </DemoStage>
       <div className="demo-controls" role="group" aria-label="Параметры демо">
-        <Param label="Подъём при hover" value={lift} min={0} max={8} step={1} onChange={setLift} format={(v) => `${Math.round(v)} px`} />
+        <Param label="Подъём при hover" value={lift} min={0} max={14} step={1} onChange={setLift} format={(v) => `${Math.round(v)} px`} />
         <Param label="Сжатие при нажатии" value={compress} min={0.9} max={1} step={0.01} onChange={setCompress} format={(v) => v.toFixed(2)} />
-        <Param label="Длительность отклика" value={dur} min={60} max={500} step={10} onChange={setDur} format={(v) => `${Math.round(v)} мс`} />
+        <Param label="Длительность отклика" value={dur} min={60} max={700} step={10} onChange={setDur} format={(v) => `${Math.round(v)} мс`} />
       </div>
     </div>
   );
@@ -227,7 +227,7 @@ export const DemoT3Feedback: FC = () => {
           value={mode}
           onChange={setMode}
         />
-        <Param label="Длительность отклика" value={dur} min={80} max={600} step={10} onChange={setDur} format={(v) => `${Math.round(v)} мс`} />
+        <Param label="Длительность отклика" value={dur} min={80} max={900} step={10} onChange={setDur} format={(v) => `${Math.round(v)} мс`} />
       </div>
     </div>
   );
@@ -319,7 +319,7 @@ export const DemoT3Loading: FC = () => {
           value={lock}
           onChange={setLock}
         />
-        <Param label="Длительность перехода" value={dur} min={100} max={600} step={10} onChange={setDur} format={(v) => `${Math.round(v)} мс`} />
+        <Param label="Длительность перехода" value={dur} min={100} max={900} step={10} onChange={setDur} format={(v) => `${Math.round(v)} мс`} />
       </div>
     </div>
   );
@@ -461,7 +461,7 @@ export const DemoT3SuccessError: FC = () => {
           value={mode}
           onChange={setMode}
         />
-        <Param label="Длительность смены состояния" value={dur} min={80} max={600} step={10} onChange={setDur} format={(v) => `${Math.round(v)} мс`} />
+        <Param label="Длительность смены состояния" value={dur} min={80} max={900} step={10} onChange={setDur} format={(v) => `${Math.round(v)} мс`} />
       </div>
     </div>
   );
@@ -700,7 +700,7 @@ export const DemoT3Micro: FC = () => {
         </span>
       </DemoStage>
       <div className="demo-controls" role="group" aria-label="Параметры демо">
-        <Param label="Длительность пульса" value={pulseDur} min={150} max={800} step={10} onChange={setPulseDur} format={(v) => `${Math.round(v)} мс`} />
+        <Param label="Длительность пульса" value={pulseDur} min={150} max={1200} step={10} onChange={setPulseDur} format={(v) => `${Math.round(v)} мс`} />
         <StageChip on={sparksOn} onClick={() => setSparksOn((v) => !v)} title="Разлетаются ли искры при лайке">
           Разлёт искр
         </StageChip>

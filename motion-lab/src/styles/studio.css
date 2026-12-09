@@ -488,8 +488,12 @@
 }
 
 .topic-visual .topic-preview {
+  height: 100%;
   background: transparent !important;
   background-image: none !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .topic-eyebrow {
@@ -814,7 +818,7 @@
   border: 1px solid rgba(52, 199, 89, 0.35);
 }
 
-/* Карточка завершения */
+/* Карточка завершения: вопрос + кнопка, без чекбокса */
 .complete-card {
   display: flex;
   align-items: center;
@@ -824,25 +828,6 @@
   border-radius: var(--r-lg);
   padding: var(--sp-4) var(--sp-5);
   flex-wrap: wrap;
-}
-
-.complete-dot {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 1.5px solid var(--border-strong);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1rem;
-  color: #fff;
-  background: var(--surface);
-  flex-shrink: 0;
-}
-
-.complete-dot.is-done {
-  background: var(--success);
-  border-color: var(--success);
 }
 
 .complete-text {

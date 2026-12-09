@@ -29,8 +29,8 @@ export interface LessonTask {
   criteria: string[];
   /** Подсказка */
   hint: string;
-  /** Пример решения / эталонный вариант в терминах Figma */
-  example: string;
+  /** Готовый запрос для Figma Agents — быстрый путь вместо ручной сборки */
+  agentsPrompt: string;
 }
 
 export interface LessonComparison {

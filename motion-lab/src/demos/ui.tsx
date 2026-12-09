@@ -54,15 +54,17 @@ export interface DemoStageProps {
 
 export function DemoStage({ children, caption, hint, tall, short, style, className, label }: DemoStageProps) {
   return (
-    <div
-      className={`demo-stage${tall ? ' is-tall' : ''}${short ? ' is-short' : ''}${className ? ` ${className}` : ''}`}
-      style={style}
-      role="img"
-      aria-label={label ?? 'Интерактивная демонстрация анимации'}
-    >
-      {caption && <span className="stage-caption">{caption}</span>}
-      {children}
-      {hint && <div className="stage-hint">{hint}</div>}
+    <div className={`demo-block${className ? ` ${className}` : ''}`}>
+      {caption && <p className="demo-caption">{caption}</p>}
+      <div
+        className={`demo-stage${tall ? ' is-tall' : ''}${short ? ' is-short' : ''}`}
+        style={style}
+        role="img"
+        aria-label={label ?? 'Интерактивная демонстрация анимации'}
+      >
+        {children}
+      </div>
+      {hint && <p className="demo-desc">{hint}</p>}
     </div>
   );
 }
@@ -112,7 +114,7 @@ export function PlaybackBar({ clock, noScrub, extra }: PlaybackBarProps) {
           }}
         />
       )}
-      <span className="micro muted" style={{ fontVariantNumeric: 'tabular-nums', minWidth: 76 }}>
+      <span className="micro muted playback-time" style={{ fontVariantNumeric: 'tabular-nums', minWidth: 76 }}>
         {(clock.t / 1000).toFixed(2)} / {sec(clock.duration)}
       </span>
       {reduced && <span className="badge badge-warning" title="Включён режим уменьшения движения">Reduced motion</span>}

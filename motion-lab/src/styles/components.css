@@ -422,13 +422,44 @@
   to { background-position-x: -200%; }
 }
 
-/* ---------- Демо-сцена: тёмная «Pro-секция» Apple ---------- */
+/* ---------- Демо-блок: белый блок с тёмной сценой ----------
+   Композиция: заголовок по центру → 24px → тёмная сцена → 24px →
+   описание → панель настроек во всю ширину. Высота подстраивается. */
 .demo-card {
   background: var(--surface);
   border: 1px solid var(--hairline);
   border-radius: var(--r-lg);
   overflow: hidden;
   box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+}
+
+.demo-block {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Заголовок демо: по центру, на белом */
+.demo-caption {
+  text-align: center;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text);
+  padding: var(--sp-5) var(--sp-6) 0;
+  text-wrap: balance;
+}
+
+/* Описание демо: под сценой, по центру, сдержанное */
+.demo-desc {
+  text-align: center;
+  font-size: var(--fs-small);
+  color: var(--text-tertiary);
+  max-width: 62ch;
+  margin: 0 auto;
+  padding: 0 var(--sp-6);
+  text-wrap: pretty;
 }
 
 .demo-stage {
@@ -442,19 +473,58 @@
   justify-content: center;
   overflow: hidden;
   color: var(--stage-text);
+  margin-top: var(--sp-5);
 }
 
-.demo-stage.is-tall { min-height: 380px; }
+.demo-stage.is-tall { min-height: 420px; }
 .demo-stage.is-short { min-height: 240px; }
 
+/* Сцены с мини-экранами и крупными композитами — выше, чтобы всё вмещалось */
+.demo-stage:has(.mini-screen) { min-height: 460px; }
+.demo-stage:has(.stage-card) { min-height: 340px; }
+
+/* Панель настроек: колонка во всю ширину, по очереди сверху вниз */
 .demo-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-3) var(--sp-4);
-  padding: var(--sp-4) var(--sp-5);
+  padding: var(--sp-5);
   background: var(--surface);
+}
+
+.demo-block + .demo-controls {
+  padding-top: var(--sp-4);
   border-top: 1px solid var(--hairline);
+}
+
+/* Все настройки — во всю ширину блока */
+.demo-card .seg {
+  display: flex;
+  width: 100%;
+}
+
+.demo-card .seg button {
+  flex: 1 1 0;
+  padding: 8px 12px;
+}
+
+.demo-card .param {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.demo-card .stage-chip {
+  flex: 1 1 auto;
+  justify-content: center;
+  padding: 9px 16px;
+}
+
+.demo-card > .demo-controls .demo-note,
+.demo-card > .demo-controls .play-btn,
+.demo-card > .demo-controls .stage-reset,
+.demo-card > .demo-controls .stage-chip {
+  margin: 0;
 }
 
 /* Сцена-контролы на светлой панели */
@@ -502,6 +572,30 @@
   width: 100%;
   font-size: var(--fs-micro);
   color: var(--text-tertiary);
+  text-wrap: pretty;
+}
+
+/* Панель воспроизведения: кнопка старта и «С начала» слева, таймер справа,
+   скраббер занимает середину. На белом фоне, во всю ширину. */
+.demo-controls .demo-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  flex-wrap: nowrap;
+}
+
+/* Внутри панели воспроизведения чипы остаются естественной ширины */
+.demo-controls .demo-controls .stage-chip {
+  flex: 0 0 auto;
+}
+
+.playback-time {
+  margin-left: auto;
+  white-space: nowrap;
 }
 
 /* Кнопки воспроизведения */
@@ -526,7 +620,7 @@
 /* Скраббер таймлайна */
 .scrub {
   flex: 1 1 160px;
-  min-width: 120px;
+  min-width: 100px;
   height: 5px;
   -webkit-appearance: none;
   appearance: none;
@@ -706,6 +800,39 @@
 
 .task-steps {
   counter-reset: none;
+}
+
+/* ---------- Быстрый путь: Figma Agents ---------- */
+.agent-card {
+  border: 1px solid rgba(0, 113, 227, 0.28);
+  background: var(--accent-soft);
+  border-radius: var(--r-md);
+  padding: var(--sp-4) var(--sp-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.agent-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.agent-prompt {
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--fs-small);
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  padding: var(--sp-3) var(--sp-4);
+  white-space: pre-wrap;
+  text-wrap: pretty;
 }
 
 /* ---------- Раскрытие (hint/solution) ---------- */

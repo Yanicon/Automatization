@@ -14,7 +14,7 @@ import { lessonStatus } from '../progress/adapters/localProgress';
 import { Badge, Button, StatusBadge } from '../components/ui/Kit';
 import { useToast } from '../components/ui/Toast';
 import { DEMO_REGISTRY, demoTitle } from '../demos/registry';
-import { fadeUp, hoverPress, springPop, staggerChildren } from '../motion/presets';
+import { fadeUp, staggerChildren } from '../motion/presets';
 
 function Reveal({ open, children }: { open: boolean; children: React.ReactNode }) {
   return (
@@ -52,7 +52,7 @@ export function LessonView({ lesson, onOpenLesson, onBack }: LessonViewProps) {
   const reduceMotion = useReducedMotion();
 
   const [hintOpen, setHintOpen] = useState(false);
-  const [solutionOpen, setSolutionOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
   const advanceTimer = useRef<number | null>(null);
 
   const topic = topicOf(lesson.topicId);
@@ -65,12 +65,22 @@ export function LessonView({ lesson, onOpenLesson, onBack }: LessonViewProps) {
   useEffect(() => {
     if (ready) markVisited(lesson.id);
     setHintOpen(false);
-    setSolutionOpen(false);
+    setCopied(false);
     return () => {
       if (advanceTimer.current) window.clearTimeout(advanceTimer.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lesson.id, ready]);
+
+  const copyAgentsPrompt = async () => {
+    try {
+      await navigator.clipboard.writeText(lesson.task.agentsPrompt);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      // Буфер обмена недоступен — запрос остаётся выделенным текстом на экране
+    }
+  };
 
   const handleComplete = () => {
     setLessonCompleted(lesson.id, true);
@@ -214,9 +224,6 @@ export function LessonView({ lesson, onOpenLesson, onBack }: LessonViewProps) {
             <Button variant="secondary" size="sm" onClick={() => setHintOpen((v) => !v)} aria-expanded={hintOpen}>
               {hintOpen ? 'Скрыть подсказку' : 'Показать подсказку'}
             </Button>
-            <Button variant="ghost" size="sm" onClick={() => setSolutionOpen((v) => !v)} aria-expanded={solutionOpen}>
-              {solutionOpen ? 'Скрыть эталон' : 'Показать эталон'}
-            </Button>
           </div>
 
           <Reveal open={hintOpen}>
@@ -226,12 +233,19 @@ export function LessonView({ lesson, onOpenLesson, onBack }: LessonViewProps) {
             </div>
           </Reveal>
 
-          <Reveal open={solutionOpen}>
-            <div className="card card-pad note-card is-success">
-              <b className="small">Эталонный вариант</b>
-              <p className="small">{lesson.task.example}</p>
+          {/* Быстрый путь: Figma Agents */}
+          <div className="agent-card">
+            <div className="agent-head">
+              <div className="stack gap-2">
+                <b className="small">Быстрый путь: Figma Agents</b>
+                <span className="micro muted">Ручная настройка — не единственный способ. Откройте в Figma панель Agents, вставьте запрос — агент соберёт каркас, а параметры вы донастроите вручную.</span>
+              </div>
+              <Button variant="secondary" size="sm" onClick={copyAgentsPrompt} aria-label="Скопировать запрос для Figma Agents">
+                {copied ? 'Скопировано ✓' : 'Копировать запрос'}
+              </Button>
             </div>
-          </Reveal>
+            <pre className="agent-prompt">{lesson.task.agentsPrompt}</pre>
+          </div>
 
           <div className="task-complete-row">
             {taskProgress?.done ? (
@@ -247,24 +261,16 @@ export function LessonView({ lesson, onOpenLesson, onBack }: LessonViewProps) {
 
       {/* Завершение урока */}
       <motion.section variants={item} className="complete-card" aria-label="Завершение урока">
-        <motion.span
-          className={`complete-dot${status === 'completed' ? ' is-done' : ''}`}
-          animate={status === 'completed' ? { scale: [1, 1.25, 1] } : {}}
-          transition={springPop}
-          aria-hidden="true"
-        >
-          {status === 'completed' ? '✓' : ''}
-        </motion.span>
         <div className="complete-text">
           {status === 'completed' ? (
             <>
-              <b>Урок завершён</b>
+              <b>Урок изучен</b>
               <p className="small muted">Можно перечитать материал или отменить отметку.</p>
             </>
           ) : (
             <>
-              <b>Демо изучено, домашнее задание разобрано?</b>
-              <p className="small muted">Завершите урок одним нажатием — галочка появится в меню программы слева.</p>
+              <b>Урок изучен?</b>
+              <p className="small muted">Демо разобрано, домашнее задание понятно — завершите урок одним нажатием.</p>
             </>
           )}
         </div>
@@ -273,7 +279,7 @@ export function LessonView({ lesson, onOpenLesson, onBack }: LessonViewProps) {
             Отменить завершение
           </Button>
         ) : (
-          <Button onClick={handleComplete}>Отметить урок завершённым</Button>
+          <Button onClick={handleComplete}>Да, завершить урок</Button>
         )}
       </motion.section>
 

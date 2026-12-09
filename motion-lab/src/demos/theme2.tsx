@@ -314,22 +314,20 @@ function CurveLab({ defaultPresetId, defaultDuration, caption, hint, stageLabel,
           label="Длительность"
           value={duration}
           min={150}
-          max={1200}
+          max={2000}
           step={10}
           onChange={setDuration}
           format={(v) => `${Math.round(v)} мс`}
-          style={{ minWidth: 160, maxWidth: 220 }}
         />
         {springCompare && (
           <Param
             label="Overshoot (упругость)"
             value={overshoot}
             min={1}
-            max={2}
+            max={2.2}
             step={0.05}
             onChange={setOvershoot}
             format={(v) => `×${v.toFixed(2)}`}
-            style={{ minWidth: 160, maxWidth: 220 }}
           />
         )}
       </div>

@@ -247,7 +247,7 @@ export function DemoT6Screens() {
           value={mode}
           onChange={changeMode}
         />
-        <Param label="Длительность" value={duration} min={150} max={1200} step={10} unit=" мс" onChange={setDuration} />
+        <Param label="Длительность" value={duration} min={150} max={1800} step={10} unit=" мс" onChange={setDuration} />
       </div>
     </div>
   );
@@ -504,7 +504,7 @@ export function DemoT6SharedElement() {
         </div>
       </DemoStage>
       <div className="demo-controls" role="group" aria-label="Параметры демо">
-        <Param label="Длительность полёта" value={duration} min={150} max={1200} step={10} unit=" мс" onChange={setDuration} />
+        <Param label="Длительность полёта" value={duration} min={150} max={1800} step={10} unit=" мс" onChange={setDuration} />
         <span className="demo-note">
           Обложка измеряется до и после рендера деталей, ставится в инвертированную позу и доигрывает движение в целевую точку; остальной список уходит в fade.
         </span>
@@ -687,7 +687,7 @@ export function DemoT6Modal() {
           value={closeMode}
           onChange={setCloseMode}
         />
-        <Param label="Длительность открытия" value={duration} min={150} max={1200} step={10} unit=" мс" onChange={setDuration} />
+        <Param label="Длительность открытия" value={duration} min={150} max={1800} step={10} unit=" мс" onChange={setDuration} />
       </div>
     </div>
   );
@@ -880,7 +880,7 @@ export function DemoT6Nav() {
           value={mode}
           onChange={changeMode}
         />
-        <Param label="Длительность" value={duration} min={150} max={1200} step={10} unit=" мс" onChange={setDuration} />
+        <Param label="Длительность" value={duration} min={150} max={1800} step={10} unit=" мс" onChange={setDuration} />
       </div>
     </div>
   );
