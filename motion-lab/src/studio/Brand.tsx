@@ -1,28 +1,24 @@
 /* ============================================================
    Motion Lab — фирменный блок: логотип-марка и словесный знак.
-   Шар в марке непрерывно анимируется — продукт про движение,
-   поэтому и логотип живой.
+
+   Swiss-марка: чёрный квадрат, белая траектория, красный шар —
+   единственный акцентный цвет. Шар непрерывно анимируется —
+   продукт про движение, поэтому и логотип живой.
    ============================================================ */
 
 export function LogoMark({ size = 28 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-      <defs>
-        <linearGradient id="lg-main" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#5E5CE6" />
-          <stop offset="1" stopColor="#64D2FF" />
-        </linearGradient>
-      </defs>
-      <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#lg-main)" />
+      <rect x="2" y="2" width="60" height="60" rx="2" fill="#0a0a0a" />
       <path
         d="M14 44 L14 22 L24 36 L34 22 L34 44"
         stroke="#fff"
         strokeWidth="5"
         fill="none"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        strokeLinecap="square"
+        strokeLinejoin="miter"
       />
-      <circle cx="46" cy="26" r="5" fill="#fff">
+      <circle cx="47" cy="26" r="6" fill="#d62828">
         <animate
           attributeName="cy"
           values="26;44;26"

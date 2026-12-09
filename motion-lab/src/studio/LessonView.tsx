@@ -80,7 +80,7 @@ export function LessonView({ lesson, onOpenLesson, onBack }: LessonViewProps) {
 
   const handleComplete = () => {
     setLessonCompleted(lesson.id, true);
-    toast('Урок отмечен завершённым — меню справа заполнилось', 'success');
+    toast('Урок отмечен завершённым — меню программы заполнилось', 'success');
     if (next) {
       // Дать галочке «дозаполниться» в меню, затем открыть следующий урок
       advanceTimer.current = window.setTimeout(() => onOpenLesson(next.id), reduceMotion ? 350 : 950);
@@ -270,7 +270,7 @@ export function LessonView({ lesson, onOpenLesson, onBack }: LessonViewProps) {
           ) : (
             <>
               <b>Демо изучено, задание разобрано?</b>
-              <p className="small muted">Отметьте урок — галочка появится в меню программы справа.</p>
+              <p className="small muted">Отметьте урок — галочка появится в меню программы слева.</p>
             </>
           )}
         </div>

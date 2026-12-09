@@ -40,7 +40,6 @@ export function Gate() {
 
   return (
     <div className="gate">
-      <div className="gate-glow" aria-hidden="true" />
       <motion.div
         className="gate-card"
         variants={staggerChildren(0.09, 0.1)}
@@ -48,7 +47,8 @@ export function Gate() {
         animate="visible"
       >
         <motion.div className="gate-logo" variants={item}>
-          <LogoMark size={64} />
+          <LogoMark size={44} />
+          <span className="kicker">Motion Lab · учебная платформа</span>
         </motion.div>
 
         <motion.h1 className="gate-title" variants={item}>

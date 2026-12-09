@@ -125,7 +125,7 @@ export function Studio() {
           <div className="topbar-side">
             <span className="topbar-progress" title="Прогресс курса">
               <span className="topbar-progress-num">
-                <b>{doneTotal}</b>/{ALL_LESSONS.length}
+                <b>{String(doneTotal).padStart(2, '0')}</b>/{ALL_LESSONS.length}
               </span>
               <span className="topbar-track" aria-hidden="true">
                 <motion.span
@@ -199,12 +199,12 @@ export function Studio() {
         <AnimatePresence mode="wait" initial={false}>
           {lesson ? (
             <motion.div key="lesson" className="lesson-grid" variants={view} initial="hidden" animate="visible" exit="exit">
-              <LessonView key={lesson.id} lesson={lesson} onOpenLesson={openLesson} onBack={backToCourse} />
-
-              {/* Правое меню программы: на desktop — колонка, на mobile — шторка */}
+              {/* ЛЕВОЕ меню программы: колонка слева, контент — справа */}
               <div className={`lesson-aside${drawerOpen ? ' is-open' : ''}`}>
                 <OutlineMenu activeId={lesson.id} onOpen={openLesson} onClose={drawerOpen ? () => setDrawerOpen(false) : undefined} />
               </div>
+
+              <LessonView key={lesson.id} lesson={lesson} onOpenLesson={openLesson} onBack={backToCourse} />
               {drawerOpen && <div className="drawer-overlay" onClick={() => setDrawerOpen(false)} aria-hidden="true" />}
             </motion.div>
           ) : (

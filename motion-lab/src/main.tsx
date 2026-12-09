@@ -1,9 +1,11 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-// Типографика: Unbounded для крупных заголовков, Golos Text — интерфейсный
-// текст с полной кириллицей (пара подобрана по принципам impeccable:
-// никакого «Inter на всё»).
-import '@fontsource-variable/unbounded';
+// Типографика Swiss / Typographic: один нейтральный гротеск (Golos Text —
+// полная кириллица) + моно (IBM Plex Mono, кириллица) для метаданных и
+// индексов. Пара по принципам Frontend-Design-SKILLS-for-AI.
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource/ibm-plex-mono/600.css';
 import '@fontsource-variable/golos-text';
 import './styles/tokens.css';
 import './styles/base.css';

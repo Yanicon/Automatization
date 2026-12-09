@@ -117,41 +117,14 @@ export function CourseView({ onOpenLesson }: CourseViewProps) {
         </motion.p>
 
         <motion.div className="hero-panel" variants={item}>
-          <div className="hero-progress">
-            <div
-              className="hero-ring"
-              role="progressbar"
-              aria-valuenow={pct}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-label="Общий прогресс курса"
-            >
-              <svg viewBox="0 0 72 72" width={72} height={72} aria-hidden="true">
-                <circle cx="36" cy="36" r="31" className="hero-ring-track" strokeWidth="7" fill="none" />
-                <motion.circle
-                  cx="36"
-                  cy="36"
-                  r="31"
-                  className="hero-ring-fill"
-                  strokeWidth="7"
-                  fill="none"
-                  strokeLinecap="round"
-                  strokeDasharray={2 * Math.PI * 31}
-                  initial={false}
-                  animate={{ strokeDashoffset: 2 * Math.PI * 31 * (1 - pct / 100) }}
-                  transition={springSoft}
-                  transform="rotate(-90 36 36)"
-                />
-              </svg>
-              <span className="hero-ring-num">
-                {pct}
-                <i>%</i>
-              </span>
+          <div className="hero-meter">
+            {/* Type as image: крупные моно-цифры — визуальный якорь */}
+            <div className="hero-meter-num" aria-hidden="true">
+              {String(doneTotal).padStart(2, '0')}
+              <span className="hero-meter-denom">/{ALL_LESSONS.length}</span>
             </div>
-            <div className="hero-progress-text">
-              <b>
-                {doneTotal} из {ALL_LESSONS.length} уроков
-              </b>
+            <div className="hero-meter-text">
+              <b>{pct}% курса</b>
               <p className="small muted">
                 {doneTotal === 0
                   ? 'Начните с первой темы — основы движения'
@@ -160,10 +133,25 @@ export function CourseView({ onOpenLesson }: CourseViewProps) {
                     : 'Курс идёт по плану — продолжайте в том же ритме'}
               </p>
             </div>
+            <div
+              className="hero-meter-bar"
+              role="progressbar"
+              aria-valuenow={pct}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Общий прогресс курса"
+            >
+              <motion.span
+                className="hero-meter-fill"
+                initial={false}
+                animate={{ width: `${pct}%` }}
+                transition={springSoft}
+              />
+            </div>
           </div>
 
           {continueLesson && (
-            <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }} transition={springSoft}>
+            <motion.div whileTap={{ scale: 0.98 }} transition={springSoft}>
               <Button size="lg" onClick={() => onOpenLesson(continueLesson.id)}>
                 {doneTotal === 0 ? 'Начать первый урок' : 'Продолжить обучение'} →
               </Button>
@@ -176,7 +164,7 @@ export function CourseView({ onOpenLesson }: CourseViewProps) {
       <section className="program" aria-label="Программа курса">
         <div className="program-head">
           <h2>Программа</h2>
-          <p className="small muted">Все 30 уроков на одной странице</p>
+          <p className="small muted">6 тем · 30 уроков · все на одной странице</p>
         </div>
 
         <motion.div
@@ -199,15 +187,14 @@ export function CourseView({ onOpenLesson }: CourseViewProps) {
                 <header className="topic-head">
                   <motion.div
                     className="topic-visual"
-                    style={{ background: topic.gradient }}
-                    whileHover={{ scale: 1.03, rotate: -1 }}
+                    whileHover={{ scale: 1.02 }}
                     transition={springSoft}
                     aria-hidden="true"
                   >
                     <TopicPreview kind={topic.preview} />
                   </motion.div>
                   <div className="topic-info">
-                    <p className="topic-eyebrow micro">Тема {ti + 1}</p>
+                    <p className="topic-eyebrow micro">Тема {String(ti + 1).padStart(2, '0')} · {String(lessons.length).padStart(2, '0')} уроков</p>
                     <h3 className="topic-title">{topic.title}</h3>
                     <p className="topic-desc small">{topic.description}</p>
                   </div>

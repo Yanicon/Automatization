@@ -36,7 +36,7 @@ h1, h2, h3, h4, p {
 
 h1, h2, h3 {
   line-height: var(--lh-tight);
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-tight);
   font-weight: 700;
 }
 
@@ -70,13 +70,14 @@ ul, ol {
 }
 
 :focus-visible {
-  outline: 3px solid rgba(94, 92, 230, 0.5);
+  outline: 2px solid var(--text);
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: 2px;
 }
 
 ::selection {
-  background: rgba(94, 92, 230, 0.22);
+  background: var(--text);
+  color: var(--bg);
 }
 
 /* Уважение к prefers-reduced-motion: гасим декоративное движение */
@@ -91,18 +92,25 @@ ul, ol {
   }
 }
 
-/* Контейнер */
+/* Контейнер: 1200px, боковые поля по layout.md */
 .container {
   width: 100%;
   max-width: var(--container);
   margin: 0 auto;
-  padding: 0 var(--sp-5);
+  padding: 0 clamp(20px, 4vw, 48px);
 }
 
 @media (max-width: 640px) {
   .container {
-    padding: 0 var(--sp-4);
+    padding: 0 20px;
   }
+}
+
+/* Моно-метаданные: индексы, счётчики, подписи */
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
 }
 
 /* Утилиты */
@@ -129,5 +137,14 @@ ul, ol {
 .gap-5 { gap: var(--sp-5); }
 
 .muted { color: var(--text-tertiary); }
+
+/* Капс-подпись (kicker): моно, разряжённая */
+.kicker {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: var(--track-caps);
+}
 .small { font-size: var(--fs-small); }
 .micro { font-size: var(--fs-micro); }
