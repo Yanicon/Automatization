@@ -1221,6 +1221,97 @@
   background: var(--bg-alt);
 }
 
+/* Витрины анимации: ссылки на лучшие примеры движения */
+.footer-showcase {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: var(--sp-6) clamp(20px, 4vw, 48px) var(--sp-5);
+}
+
+.footer-showcase-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--sp-4);
+}
+
+.footer-showcase-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+  color: var(--text);
+}
+
+.footer-showcase-note {
+  font-size: var(--fs-micro);
+  color: var(--text-tertiary);
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+}
+
+.footer-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1.5px solid var(--rule);
+  border-left: 1.5px solid var(--rule);
+}
+
+.footer-links li {
+  border-right: 1.5px solid var(--rule);
+  border-bottom: 1.5px solid var(--rule);
+}
+
+.footer-link {
+  display: block;
+  padding: var(--sp-4) var(--sp-4) var(--sp-3);
+  text-decoration: none;
+  color: var(--text);
+  min-height: 100%;
+  transition: background var(--t-fast);
+}
+
+.footer-link:hover {
+  background: var(--surface);
+}
+
+.footer-link:hover .footer-link-name {
+  color: var(--accent-strong);
+}
+
+.footer-link:hover .footer-link-arrow {
+  transform: translate(1px, -1px);
+  color: var(--accent);
+}
+
+.footer-link-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--text);
+  transition: color var(--t-fast);
+}
+
+.footer-link-arrow {
+  transition: transform var(--t-fast), color var(--t-fast);
+}
+
+.footer-link-note {
+  display: block;
+  margin-top: 6px;
+  font-size: var(--fs-micro);
+  line-height: 1.5;
+  color: var(--text-tertiary);
+}
+
 .footer-inner {
   max-width: var(--container);
   margin: 0 auto;
@@ -1241,6 +1332,10 @@
 @media (max-width: 1024px) {
   .lesson-grid {
     grid-template-columns: 1fr;
+  }
+
+  .footer-links {
+    grid-template-columns: repeat(2, 1fr);
   }
 
   /* Меню программы превращается в шторку справа */
@@ -1384,6 +1479,10 @@
   .footer-inner {
     justify-content: flex-start;
     text-align: left;
+  }
+
+  .footer-links {
+    grid-template-columns: 1fr;
   }
 
   .gate-card {

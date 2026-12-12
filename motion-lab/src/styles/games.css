@@ -1,0 +1,295 @@
+/* ============================================================
+   PAIT Lab — Зимние игры: оверлей, хаб, кнопка в шапке.
+   Эстетика сайта (жёсткие линии, плоскости, один акцент)
+   + зимняя палитра из art.ts.
+   ============================================================ */
+
+/* ---------- Кнопка в шапке (новогодняя) ---------- */
+
+.winter-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--accent);
+  color: #fff;
+  border: 2px solid var(--rule);
+  padding: 7px 12px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background var(--t-fast), transform var(--t-fast);
+}
+
+.winter-button:hover {
+  background: var(--accent-strong);
+}
+
+.winter-button-flake {
+  transition: transform 0.5s var(--ease-spring);
+}
+
+.winter-button:hover .winter-button-flake {
+  transform: rotate(90deg);
+}
+
+@media (max-width: 640px) {
+  .winter-button span {
+    display: none; /* на узких экранах — только снежинка */
+  }
+}
+
+/* ---------- Оверлей ---------- */
+
+.winter-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(10, 10, 10, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(12px, 3vw, 40px);
+}
+
+.winter-modal {
+  width: min(960px, 100%);
+  max-height: min(92vh, 760px);
+  background: var(--bg);
+  border: 2px solid var(--rule);
+  box-shadow: 8px 8px 0 rgba(10, 10, 10, 1);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.winter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+  border-bottom: 2px solid var(--rule);
+  background: var(--bg-elevated);
+}
+
+.winter-head-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.winter-badge {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: #fff;
+  border: 2px solid var(--rule);
+  flex-shrink: 0;
+}
+
+.winter-kicker {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.winter-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--text);
+  line-height: 1.1;
+}
+
+.winter-close {
+  background: none;
+  border: 2px solid var(--rule);
+  padding: 7px 12px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text);
+  cursor: pointer;
+  transition: background var(--t-fast);
+  white-space: nowrap;
+}
+
+.winter-close:hover {
+  background: var(--bg-alt);
+}
+
+/* ---------- Хаб: карточки игр ---------- */
+
+.winter-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-4);
+  padding: var(--sp-5);
+  overflow-y: auto;
+}
+
+.winter-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  background: var(--surface);
+  border: 2px solid var(--rule);
+  padding: 0 0 var(--sp-3);
+  cursor: pointer;
+  transition: transform var(--t-fast), box-shadow var(--t-fast);
+}
+
+.winter-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0 rgba(10, 10, 10, 1);
+}
+
+.winter-card-art {
+  display: block;
+  border-bottom: 2px solid var(--rule);
+}
+
+.winter-card-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.winter-card-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--text);
+  padding: var(--sp-3) var(--sp-4) 2px;
+}
+
+.winter-card-origin {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  padding: 0 var(--sp-4);
+}
+
+.winter-card-note {
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--text-secondary);
+  padding: 8px var(--sp-4) 0;
+  flex: 1;
+}
+
+.winter-card-best {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: var(--sp-3) var(--sp-4) 0;
+  padding-top: var(--sp-2);
+  border-top: 1.5px solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.winter-card-play {
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+.winter-card:hover .winter-card-play {
+  color: var(--accent);
+}
+
+/* ---------- Экран игры ---------- */
+
+.winter-game {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5) var(--sp-5);
+  overflow-y: auto;
+}
+
+.winter-game-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.winter-origin {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.winter-best {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent-strong);
+}
+
+.game-stage {
+  position: relative;
+  height: clamp(320px, 52vh, 480px);
+  border: 2px solid var(--rule);
+  background: #e9f1f6;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.game-stage canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+}
+
+.winter-hint {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  color: var(--text-tertiary);
+  text-align: center;
+}
+
+/* ---------- Адаптив ---------- */
+
+@media (max-width: 860px) {
+  .winter-grid {
+    grid-template-columns: 1fr;
+    padding: var(--sp-4);
+  }
+
+  .winter-game {
+    padding: var(--sp-3) var(--sp-4) var(--sp-4);
+  }
+
+  .game-stage {
+    height: clamp(300px, 48vh, 420px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .winter-button-flake,
+  .winter-card {
+    transition: none;
+  }
+}

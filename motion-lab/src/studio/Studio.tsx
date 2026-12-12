@@ -16,6 +16,7 @@ import { useProgress } from '../progress/ProgressContext';
 import { Button, Field, Modal } from '../components/ui/Kit';
 import { useToast } from '../components/ui/Toast';
 import { BrandLockup } from './Brand';
+import { WinterGames } from '../games/WinterGames';
 import { CourseView } from './CourseView';
 import { LessonView } from './LessonView';
 import { OutlineMenu } from './OutlineMenu';
@@ -36,6 +37,40 @@ function initialsOf(name: string): string {
       .join('') || '?'
   );
 }
+
+/* Витрины веб-анимации: куда смотреть, чтобы набирать глаз на движение */
+const SHOWCASE_LINKS = [
+  {
+    name: 'Awwwards',
+    url: 'https://www.awwwards.com',
+    note: 'Главная витрина мира: сайт дня, недели и месяца с живыми кейсами',
+  },
+  {
+    name: 'Godly',
+    url: 'https://godly.website',
+    note: 'Коллекция поразительной веб-анимации и необычных решений',
+  },
+  {
+    name: 'Minimal Gallery',
+    url: 'https://minimal.gallery',
+    note: 'Минимализм и точная микродинамика — движение ровно в меру',
+  },
+  {
+    name: 'Land-book',
+    url: 'https://land-book.com',
+    note: 'Галерея лендингов: удобно изучать секции, переходы и появления',
+  },
+  {
+    name: 'The FWA',
+    url: 'https://thefwa.com',
+    note: 'Одна из старейших витрин цифровых кейсов и экспериментов',
+  },
+  {
+    name: 'Codrops',
+    url: 'https://tympanus.net/codrops',
+    note: 'Разборы интерактивных эффектов с живыми демо и кодом',
+  },
+];
 
 export function Studio() {
   const { user, signOut, rename } = useAuth();
@@ -102,6 +137,9 @@ export function Studio() {
     setNicknameError(null);
   }, [renameOpen, user?.name]);
 
+  // Зимние игры
+  const [gamesOpen, setGamesOpen] = useState(false);
+
   const submitRename = () => {
     try {
       rename(nickname);
@@ -135,6 +173,30 @@ export function Studio() {
                 />
               </span>
             </span>
+
+            {/* Зимние игры — новогодняя кнопка рядом с профилем */}
+            <motion.button
+              type="button"
+              className="winter-button"
+              onClick={() => setGamesOpen(true)}
+              whileTap={hoverPress}
+              transition={springSoft}
+              aria-label="Зимние игры — три мини-игры в стиле Yeti Sports"
+            >
+              <svg
+                className="winter-button-flake"
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                aria-hidden="true"
+              >
+                <g stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none">
+                  <path d="M12 2v20M4.2 6.5l15.6 11M19.8 6.5l-15.6 11" />
+                  <path d="M12 5.5l2.5-2M12 5.5L9.5 3.5M12 18.5l2.5 2M12 18.5l-2.5 2" />
+                </g>
+              </svg>
+              <span>Зимние игры</span>
+            </motion.button>
 
             <div className="user-zone" ref={userMenuRef}>
               <motion.button
@@ -227,11 +289,48 @@ export function Studio() {
       )}
 
       <footer className="footer">
+        <div className="footer-showcase">
+          <div className="footer-showcase-head">
+            <span className="footer-showcase-title">Вдохновение · витрины веб-анимации</span>
+            <span className="footer-showcase-note">
+              Откроются в новой вкладке — смотрите, как движутся живые сайты
+            </span>
+          </div>
+          <ul className="footer-links">
+            {SHOWCASE_LINKS.map((s) => (
+              <li key={s.url}>
+                <a className="footer-link" href={s.url} target="_blank" rel="noopener noreferrer">
+                  <span className="footer-link-name">
+                    {s.name}
+                    <svg
+                      className="footer-link-arrow"
+                      width="10"
+                      height="10"
+                      viewBox="0 0 10 10"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M1.5 8.5L8.5 1.5M8.5 1.5H3M8.5 1.5V7"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        fill="none"
+                      />
+                    </svg>
+                  </span>
+                  <span className="footer-link-note">{s.note}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
         <div className="footer-inner">
           <span>PAIT Lab — интерактивная платформа по анимации в интерфейсах</span>
           <span>6 тем · 30 уроков · прогресс хранится в вашем браузере</span>
         </div>
       </footer>
+
+      {/* Зимние игры */}
+      <WinterGames open={gamesOpen} onClose={() => setGamesOpen(false)} />
 
       {/* Смена никнейма */}
       <Modal open={renameOpen} onClose={() => setRenameOpen(false)} title="Сменить никнейм">

@@ -14,6 +14,7 @@ import './styles/components.css';
 import './styles/demo.css';
 import './styles/previews.css';
 import './styles/studio.css';
+import './styles/games.css';
 import App from './App';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
